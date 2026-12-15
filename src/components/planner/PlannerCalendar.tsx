@@ -11,7 +11,7 @@ import { AddPeriodFab } from './AddPeriodFab';
 import { PeriodModal } from './PeriodModal';
 import { DayDetailPanel } from './DayDetailPanel';
 import { PlanStatusBar } from './PlanStatusBar';
-import { LeaveHorizonLine } from './LeaveHorizonLine';
+import { LeaveTimeline } from './timeline/LeaveTimeline';
 import { MiniMonthStrip } from './MiniMonthStrip';
 import { MonthAgenda } from './MonthAgenda';
 import { PlanFeedback } from './PlanFeedback';
@@ -276,12 +276,15 @@ export function PlannerCalendar() {
           daycareDate={daycareEnabled ? daycareStartDate ?? null : null}
           onFillGap={handleFillGap}
         />
-        <LeaveHorizonLine
-          leaveResult={leaveResult}
-          activeMonth={activeMonth}
-          daycareEnabled={daycareEnabled}
+        <LeaveTimeline
+          periods={periods}
+          dueDate={dueDate}
+          rights={rights}
+          gap={leaveResult.gap}
           daycareDate={daycareEnabled ? daycareStartDate ?? null : null}
+          activeMonth={activeMonth}
           onMonthChange={setActiveMonthWithDirection}
+          onPeriodSelect={handlePeriodSelect}
         />
 
         {/* A/B-test: mini-måneder strip (aktiveres via PostHog feature flag "calendar-mini-months") */}
