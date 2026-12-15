@@ -12,7 +12,7 @@ export function WelcomeIntro({ onStart }: WelcomeIntroProps) {
   return (
     <div className="space-y-4">
       <div className="text-center">
-        <p className="text-3xl font-bold mb-3" role="heading" aria-level={2}>
+        <p className="text-3xl font-extrabold tracking-tight mb-3" role="heading" aria-level={2}>
           Velkommen til permisjonsplanleggeren
         </p>
         <p className="text-muted-foreground text-lg">
@@ -23,8 +23,8 @@ export function WelcomeIntro({ onStart }: WelcomeIntroProps) {
       <div className="rounded-lg bg-warning-bg border border-warning-fg/20 px-3.5 py-3">
         <div className="flex items-start gap-2.5">
           <AlertTriangle className="w-4 h-4 text-warning-fg shrink-0 mt-0.5" />
-          <div className="space-y-1.5 text-xs text-warning-fg">
-            <p className="font-semibold text-foreground text-sm">
+          <div className="space-y-1.5 text-sm text-warning-fg">
+            <p className="font-semibold text-foreground">
               Viktig å vite
             </p>
             <ul className="list-disc list-inside space-y-0.5">

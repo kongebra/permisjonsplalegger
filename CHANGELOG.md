@@ -2,6 +2,12 @@
 
 <!-- Generert av `bun run changelog` (scripts/changelog.ts). Ikke rediger for hånd. -->
 
+## 2026-12-15
+
+### Nytt
+
+- Nytt utseende med permisjonslinje på forsiden og tydelig gap i kalenderen
+
 ## 2026-10-17
 
 ### Nytt

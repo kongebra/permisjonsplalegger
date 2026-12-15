@@ -9,6 +9,7 @@ import {
   buildTimelineSegments,
 } from '@/lib/calculator/dates';
 import type { LeaveResult } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 interface LeaveHorizonLineProps {
   leaveResult: LeaveResult;
@@ -18,8 +19,9 @@ interface LeaveHorizonLineProps {
   onMonthChange: (month: Date) => void;
 }
 
-// Minste segmentbredde (i prosent av ruleren) for å vise månedsetiketten
-const MIN_LABEL_WIDTH_PERCENT = 3;
+// Hoppknappene under linjen: lesbar tekst og stort nok trykkområde
+const milestoneClass =
+  'pointer-events-auto min-h-[44px] flex items-center text-xs font-medium text-muted-foreground hover:text-foreground hover:underline underline-offset-4 cursor-pointer bg-transparent border-0 p-0 leading-none';
 
 export function LeaveHorizonLine({
   leaveResult,
@@ -139,31 +141,37 @@ export function LeaveHorizonLine({
           />
         )}
 
-        {/* Ruler-rad med tikkmerker og etiketter */}
+        {/* Ruler-rad: tikkmerke per måned, og årstall der et nytt år starter.
+            Månedsbokstaver ble for mye støy; måneden står i overskriften under. */}
         <div aria-hidden="true" className="relative h-5 mb-0.5">
-          {segments.map((seg, i) => (
-            <div
-              key={i}
-              className="absolute top-0 bottom-0"
-              style={{ left: `${seg.leftPercent}%`, width: `${seg.widthPercent}%` }}
-            >
-              {/* Tikkemerk ved segment-start */}
-              <div className="absolute left-0 top-0 bottom-0 w-px bg-foreground/20" />
-              {/* Etikett sentrert i segmentet. Skjules i smale segmenter (delvis måned i
-                  kanten) der den ellers ville blitt klippet eller lagt oppå tikkemerket. */}
-              {seg.widthPercent >= MIN_LABEL_WIDTH_PERCENT && (
-                <span className="absolute inset-0 flex items-center justify-center text-[9px] text-muted-foreground leading-none select-none">
-                  {seg.label}
-                </span>
-              )}
-            </div>
-          ))}
+          {segments.map((seg, i) => {
+            const isYearStart = i === 0 || seg.start.getMonth() === 0;
+            return (
+              <div
+                key={i}
+                className="absolute top-0 bottom-0"
+                style={{ left: `${seg.leftPercent}%`, width: `${seg.widthPercent}%` }}
+              >
+                <div
+                  className={cn(
+                    'absolute left-0 bottom-0 w-px',
+                    isYearStart ? 'top-0 bg-foreground/30' : 'h-1.5 bg-foreground/15',
+                  )}
+                />
+                {isYearStart && (
+                  <span className="absolute left-1 top-0 text-[11px] font-medium text-muted-foreground leading-none select-none">
+                    {seg.start.getFullYear()}
+                  </span>
+                )}
+              </div>
+            );
+          })}
           {/* Avsluttende tikkemerk */}
-          <div className="absolute right-0 top-0 bottom-0 w-px bg-foreground/20" />
+          <div className="absolute right-0 bottom-0 h-1.5 w-px bg-foreground/15" />
         </div>
 
         {/* Farget linje */}
-        <div className="relative h-2.5 rounded-full overflow-hidden bg-muted flex">
+        <div className="relative h-3 rounded-full overflow-hidden bg-muted flex">
           {motherPercent > 0 && (
             <div className="h-full bg-mother-base" style={{ width: `${motherPercent}%` }} />
           )}
@@ -172,7 +180,7 @@ export function LeaveHorizonLine({
           )}
           {gapPercent > 0 && (
             <div
-              className="h-full bg-gap border border-dashed border-gap-border"
+              className="h-full bg-gap-hatch"
               style={{ width: `${gapPercent}%` }}
             />
           )}
@@ -208,22 +216,22 @@ export function LeaveHorizonLine({
         <button
           type="button"
           onClick={() => { onMonthChange(startOfMonth(leaveStart)); }}
-          className="pointer-events-auto min-h-[44px] flex items-center text-[10px] text-muted-foreground hover:text-foreground underline decoration-dotted cursor-pointer bg-transparent border-0 p-0 leading-none"
+          className={milestoneClass}
         >
-          Start
+          Start {format(leaveStart, 'd. MMM', { locale: nb })}
         </button>
         <button
           type="button"
           onClick={() => { onMonthChange(startOfMonth(subDays(leaveEnd, 1))); }}
-          className="pointer-events-auto min-h-[44px] flex items-center text-[10px] text-muted-foreground hover:text-foreground underline decoration-dotted cursor-pointer bg-transparent border-0 p-0 leading-none"
+          className={milestoneClass}
         >
-          Permisjonsslutt
+          Slutt {format(subDays(leaveEnd, 1), 'd. MMM', { locale: nb })}
         </button>
         {daycareEnabled && daycareDate && (
           <button
             type="button"
             onClick={() => { onMonthChange(startOfMonth(daycareDate)); }}
-            className="pointer-events-auto min-h-[44px] flex items-center text-[10px] text-daycare hover:text-daycare/80 underline decoration-dotted cursor-pointer bg-transparent border-0 p-0 leading-none font-medium"
+            className={cn(milestoneClass, 'text-daycare hover:text-daycare font-semibold')}
           >
             Bhg {format(daycareDate, 'd. MMM', { locale: nb })}
           </button>
@@ -236,12 +244,7 @@ export function LeaveHorizonLine({
           aria-hidden="true"
           className="absolute inset-y-0 w-px bg-daycare z-20 pointer-events-none"
           style={{ left: `${daycarePercent}%` }}
-        >
-          {/* Etikett over komponenten */}
-          <span className="absolute bottom-full mb-0.5 left-1/2 -translate-x-1/2 text-[9px] text-daycare font-medium whitespace-nowrap leading-none">
-            {format(daycareDate, 'd. MMM', { locale: nb })}
-          </span>
-        </div>
+        />
       )}
     </div>
   );

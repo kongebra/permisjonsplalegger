@@ -11,7 +11,7 @@ interface WelcomeBackProps {
 
 export function WelcomeBack({ onContinue, onStartNew }: WelcomeBackProps) {
   return (
-    <div className="min-h-dvh flex items-center justify-center px-4 animate-fade-in">
+    <div className="min-h-[80dvh] flex items-center justify-center px-4 animate-fade-in">
       <div className="max-w-lg w-full space-y-8">
         {/* Icon + heading */}
         <div className="flex flex-col items-center text-center gap-4">

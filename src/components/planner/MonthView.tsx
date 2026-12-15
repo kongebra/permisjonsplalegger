@@ -16,7 +16,7 @@ import { MonthGrid } from '@/components/calendar';
 import { resolveDayData, resolveBands, NO_GAP } from '@/components/calendar';
 import type { PeriodBandData } from '@/components/calendar';
 import { getHolidayMap } from '@/lib/holidays';
-import type { CustomPeriod, LeaveSegment } from '@/lib/types';
+import type { CustomPeriod, GapInfo, LeaveSegment } from '@/lib/types';
 
 interface MonthViewProps {
   month: Date;
@@ -25,6 +25,8 @@ interface MonthViewProps {
   segments: LeaveSegment[];
   customPeriods: CustomPeriod[];
   lockedDates: { start: Date; end: Date }[];
+  /** Gapet før barnehagestart. Utelates når barnehage ikke er valgt. */
+  gap?: GapInfo;
   onPeriodSelect?: (periodId: string) => void;
   onDateSelect?: (date: Date) => void;
 }
@@ -36,6 +38,7 @@ export function MonthView({
   segments,
   customPeriods,
   lockedDates,
+  gap,
   onPeriodSelect,
   onDateSelect,
 }: MonthViewProps) {
@@ -61,7 +64,7 @@ export function MonthView({
     return allDays.map((date) =>
       resolveDayData(date, {
         segments,
-        gap: NO_GAP,
+        gap: gap ?? NO_GAP,
         dueDate,
         daycareStart: daycareStart ?? new Date(0),
         holidayMap,
@@ -71,7 +74,7 @@ export function MonthView({
         lockedDates,
       }),
     );
-  }, [calendarRange, segments, dueDate, daycareStart, holidayMap, month, today, customPeriods, lockedDates]);
+  }, [calendarRange, segments, gap, dueDate, daycareStart, holidayMap, month, today, customPeriods, lockedDates]);
 
   // Week bands
   const weekBands = useMemo(() => {

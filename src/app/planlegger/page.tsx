@@ -8,6 +8,7 @@ import { loadPlanFromStorage } from "@/store/slices/persistenceSlice";
 import { WizardContainer } from "@/components/wizard";
 import { WelcomeBack } from "@/components/wizard/WelcomeBack";
 import { TOTAL_WIZARD_STEPS } from "@/lib/constants";
+import { AppBar } from "@/components/brand/AppBar";
 
 // SSR-safe localStorage check via useSyncExternalStore
 const emptySubscribe = () => () => {};
@@ -120,7 +121,8 @@ export default function PlanleggerPage() {
 
   return (
     <div className="bg-background">
-      <main id="main" className="container mx-auto px-4 py-4">
+      <AppBar />
+      <main id="main" className="container mx-auto px-4 py-6">
         <h1 className="sr-only">Permisjonsøkonomi-kalkulator</h1>
         {pageState === "checking" && <WizardSkeleton />}
         {pageState === "returning" && (

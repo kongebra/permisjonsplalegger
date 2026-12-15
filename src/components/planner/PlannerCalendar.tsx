@@ -273,7 +273,7 @@ export function PlannerCalendar() {
         </div>
 
         {/* Color legend */}
-        <ul className="flex flex-wrap gap-x-3 gap-y-1 justify-center text-xs text-muted-foreground list-none">
+        <ul className="grid grid-cols-3 gap-x-3 gap-y-1.5 justify-items-start sm:flex sm:flex-wrap sm:justify-center text-xs text-muted-foreground list-none">
           <li className="flex items-center gap-1">
             <span className="w-2.5 h-2.5 rounded-sm bg-mother-base" role="img" aria-label="Mor farge" />
             <span>Mor</span>
@@ -283,7 +283,7 @@ export function PlannerCalendar() {
             <span>Far</span>
           </li>
           <li className="flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-sm border border-dashed border-gap-border bg-gap" role="img" aria-label="Gap farge" />
+            <span className="w-2.5 h-2.5 rounded-sm bg-gap-hatch" role="img" aria-label="Gap farge" />
             <span>Gap</span>
           </li>
           <li className="flex items-center gap-1">
@@ -326,6 +326,7 @@ export function PlannerCalendar() {
               segments={leaveResult.segments}
               customPeriods={periods}
               lockedDates={lockedDates}
+              gap={daycareEnabled && daycareStartDate ? leaveResult.gap : undefined}
               onPeriodSelect={handlePeriodSelect}
               onDateSelect={handleDateSelect}
             />

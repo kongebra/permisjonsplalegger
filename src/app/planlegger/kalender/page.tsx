@@ -17,8 +17,11 @@ const SettingsSheet = dynamic(
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Save, Undo2, Settings } from 'lucide-react';
+import { AppBar, appBarButtonClass } from '@/components/brand/AppBar';
+import { cn } from '@/lib/utils';
 
 const emptySubscribe = () => () => {};
+
 
 export default function KalenderPage() {
   const router = useRouter();
@@ -86,54 +89,53 @@ export default function KalenderPage() {
   }
 
   return (
-    <div className="bg-background flex flex-col animate-fade-in max-w-3xl mx-auto">
-      {/* Header */}
-      <header className="border-b sticky top-0 bg-background z-40">
-        <div className="px-4 py-3 flex items-center justify-between">
-          <span className="text-lg font-semibold">Permisjonsplanlegger</span>
+    <div className="bg-background flex flex-col animate-fade-in">
+      {/* Header: felles topplinje for appen */}
+      <AppBar>
+        {/* Undo button */}
+        {undoStack.length > 0 && (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={undo}
+            aria-label="Angre"
+            className={appBarButtonClass}
+          >
+            <Undo2 className="w-4 h-4" />
+          </Button>
+        )}
 
-          <div className="flex items-center gap-2">
-            {/* Undo button */}
-            {undoStack.length > 0 && (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={undo}
-                aria-label="Angre"
-              >
-                <Undo2 className="w-4 h-4" />
-              </Button>
-            )}
+        {/* Settings button */}
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setShowSettings(true)}
+          aria-label="Innstillinger"
+          className={appBarButtonClass}
+        >
+          <Settings className="w-4 h-4" />
+        </Button>
 
-            {/* Settings button */}
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setShowSettings(true)}
-              aria-label="Innstillinger"
-            >
-              <Settings className="w-4 h-4" />
-            </Button>
-
-            {/* Save button */}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleSave}
-              className="flex items-center gap-1"
-            >
-              <Save className="w-4 h-4" />
-              <span className="hidden sm:inline">Lagre</span>
-            </Button>
-            {autoSaveEnabled && (
-              <span className="text-xs text-muted-foreground hidden sm:inline">Auto</span>
-            )}
-          </div>
-        </div>
-      </header>
+        {/* Save button */}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleSave}
+          className={cn(
+            'flex items-center gap-1 border-hero-foreground/30 bg-transparent shadow-none',
+            appBarButtonClass,
+          )}
+        >
+          <Save className="w-4 h-4" />
+          <span className="hidden sm:inline">Lagre</span>
+        </Button>
+        {autoSaveEnabled && (
+          <span className="text-xs text-hero-muted hidden sm:inline">Auto</span>
+        )}
+      </AppBar>
 
       {/* Main content */}
-      <main id="main" className="flex-1 px-4 py-4">
+      <main id="main" className="flex-1 w-full max-w-3xl mx-auto px-4 py-4">
         <Tabs defaultValue="kalender" onValueChange={handleTabChange}>
           <TabsList className="w-full mb-4">
             <TabsTrigger value="kalender" className="flex-1">Kalender</TabsTrigger>

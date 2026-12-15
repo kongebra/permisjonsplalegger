@@ -8,6 +8,12 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-schibsted), var(--font-geist-sans);
+  --color-hero: var(--hero);
+  --color-hero-foreground: var(--hero-foreground);
+  --color-hero-muted: var(--hero-muted);
+  --color-hero-line: var(--hero-line);
+  --color-hero-daycare: var(--hero-daycare);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -100,6 +106,13 @@
   --color-shared-light: oklch(0.90 0.04 300);
   --color-unpaid: oklch(0.85 0 0);
 
+  /* Forsidens hero: kveldsgrønn flate med lys tekst */
+  --hero: oklch(0.27 0.045 180);
+  --hero-foreground: oklch(0.97 0.015 85);
+  --hero-muted: oklch(0.84 0.03 160);
+  --hero-line: oklch(0.38 0.04 180);
+  --hero-daycare: oklch(0.86 0.12 160);
+
   /* UI system */
   --background: oklch(0.985 0.005 80);
   --foreground: oklch(0.18 0.01 175);
@@ -165,6 +178,13 @@
   --color-shared-light: oklch(0.30 0.04 300);
   --color-unpaid: oklch(0.30 0 0);
 
+  /* Hero (dark) */
+  --hero: oklch(0.22 0.04 180);
+  --hero-foreground: oklch(0.97 0.015 85);
+  --hero-muted: oklch(0.82 0.03 160);
+  --hero-line: oklch(0.34 0.04 180);
+  --hero-daycare: oklch(0.86 0.12 160);
+
   /* UI system */
   --background: oklch(0.16 0.005 175);
   --foreground: oklch(0.98 0 0);
@@ -209,7 +229,78 @@
   }
   body {
     @apply bg-background text-foreground;
+    caret-color: var(--primary);
+    font-variant-numeric: tabular-nums;
+    accent-color: var(--primary);
   }
+  /* Overskrifter får egen font og balansert linjebryting */
+  h1,
+  h2,
+  h3,
+  [role="heading"] {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+  h1,
+  h2 {
+    letter-spacing: -0.015em;
+  }
+  p,
+  li {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 22%, transparent);
+    color: var(--foreground);
+  }
+}
+
+/* Skråstriper for gapet, brukt på forsiden og i gap-varselet */
+.bg-gap-hatch {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--color-gap) 0 7px,
+    color-mix(in oklch, var(--color-gap) 70%, white) 7px 14px
+  );
+}
+
+/* Mykere variant for kalenderdager, så datoen fortsatt er lett å lese */
+.bg-gap-hatch-soft {
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in oklch, var(--color-gap) 55%, white) 0 5px,
+    color-mix(in oklch, var(--color-gap) 25%, white) 5px 10px
+  );
+}
+
+/* Forsidens permisjonslinje: planen legger seg ut fra venstre */
+@keyframes plan-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes plan-marker {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-plan-grow {
+  transform-origin: left center;
+  animation: plan-grow 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-plan-marker {
+  animation: plan-marker 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* Wizard step transition animations */
@@ -317,7 +408,9 @@
   .animate-slide-in-left,
   .animate-month-slide-right,
   .animate-month-slide-left,
-  .animate-fade-in {
+  .animate-fade-in,
+  .animate-plan-grow,
+  .animate-plan-marker {
     animation: none;
   }
 
