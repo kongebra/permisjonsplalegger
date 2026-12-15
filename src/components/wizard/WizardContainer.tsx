@@ -25,7 +25,7 @@ import {
 import { usePlannerStore } from "@/store";
 import { ChevronLeft, ChevronRight, AlertCircle } from "lucide-react";
 import { TOTAL_WIZARD_STEPS } from "@/lib/constants";
-import posthog from "posthog-js";
+import { trackEvent } from "@/lib/analytics";
 
 interface WizardContainerProps {
   skipIntro?: boolean;
@@ -164,7 +164,7 @@ export function WizardContainer({ skipIntro = false }: WizardContainerProps) {
 
   // Handle wizard completion — show branded loader, then navigate
   const handleComplete = () => {
-    posthog.capture("wizard_completed", {
+    trackEvent("wizard_completed", {
       coverage,
       rights,
       has_economy_data: !!(motherEconomy?.monthlySalary || fatherEconomy?.monthlySalary),
@@ -291,7 +291,7 @@ export function WizardContainer({ skipIntro = false }: WizardContainerProps) {
 
   // Track step completion and proceed
   const handleNextStep = () => {
-    posthog.capture("wizard_step_completed", {
+    trackEvent("wizard_step_completed", {
       step_number: currentStep,
       step_name: stepNames[currentStep],
     });

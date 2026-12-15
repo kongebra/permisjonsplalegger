@@ -39,7 +39,7 @@ import { cn } from '@/lib/utils';
 import type { Coverage, ParentRights, ParentEconomy } from '@/lib/types';
 import { useWizard, useEconomy } from '@/store/hooks';
 import { usePlannerStore } from '@/store';
-import posthog from 'posthog-js';
+import { trackEvent } from '@/lib/analytics';
 import { formatWeeks } from '@/lib/format';
 import { getDueDateRange } from '@/lib/planner/due-date-range';
 
@@ -125,7 +125,7 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
   ].filter(Boolean) as string[];
 
   const doApply = useCallback(() => {
-    posthog.capture('settings_changed', {
+    trackEvent('settings_changed', {
       changed_fields: [...new Set(changedFields)],
     });
     recalculateFromSettings({

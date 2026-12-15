@@ -30,7 +30,7 @@ import { usePlannerStore } from '@/store';
 import { cn } from '@/lib/utils';
 import type { CustomPeriod, PeriodDraft, PlannerPeriodType, Parent, ParentRights, LeaveResult } from '@/lib/types';
 import { CalendarDays, Trash2 } from 'lucide-react';
-import posthog from 'posthog-js';
+import { trackEvent } from '@/lib/analytics';
 
 interface PeriodModalProps {
   open: boolean;
@@ -325,14 +325,14 @@ function PeriodModalContent({
     };
 
     if (isEditing && period) {
-      posthog.capture('period_updated', {
+      trackEvent('period_updated', {
         period_type: type,
         parent,
         duration_days: calendarDays,
       });
       onUpdate(period.id, periodData);
     } else {
-      posthog.capture('period_created', {
+      trackEvent('period_created', {
         period_type: type,
         parent,
         duration_days: calendarDays,
@@ -345,7 +345,7 @@ function PeriodModalContent({
 
   const handleDelete = () => {
     if (period) {
-      posthog.capture('period_deleted', {
+      trackEvent('period_deleted', {
         period_type: period.type,
         parent: period.parent,
       });

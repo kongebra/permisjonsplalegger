@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import posthog from "posthog-js";
+import { trackException } from "@/lib/analytics";
 import { TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
@@ -25,7 +25,7 @@ export default function ErrorBoundary({
   useEffect(() => {
     console.error("[feilgrense]", error);
     try {
-      posthog.captureException(error);
+      trackException(error);
     } catch {
       // Analyse skal aldri gjøre feilsiden verre
     }

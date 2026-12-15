@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import posthog from "posthog-js";
+import { trackException } from "@/lib/analytics";
 import "./globals.css";
 
 /**
@@ -18,7 +18,7 @@ export default function GlobalError({
   useEffect(() => {
     console.error("[global-feilgrense]", error);
     try {
-      posthog.captureException(error);
+      trackException(error);
     } catch {
       // Analyse skal aldri gjøre feilsiden verre
     }

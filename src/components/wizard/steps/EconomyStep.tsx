@@ -14,7 +14,7 @@ import { InfoBox } from '@/components/ui/info-box';
 import { formatCurrency } from '@/lib/format';
 import type { ParentEconomy, ParentRights, Coverage } from '@/lib/types';
 import { FERIEPENGER_NAV_WEEKS, G, MAX_BASIS } from '@/lib/constants';
-import posthog from 'posthog-js';
+import { trackEvent } from '@/lib/analytics';
 
 interface EconomyStepProps {
   rights: ParentRights;
@@ -259,7 +259,7 @@ export function EconomyStep({
   const showFather = rights !== 'mother-only';
 
   const handleSalaryEntered = (parent: string) => {
-    posthog.capture('economy_data_entered', {
+    trackEvent('economy_data_entered', {
       parent: parent.toLowerCase(),
     });
   };
