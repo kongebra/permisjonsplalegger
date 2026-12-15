@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { startOfMonth, addDays, isSameMonth } from 'date-fns';
+import { startOfMonth, addDays, isSameMonth, format } from 'date-fns';
+import { nb } from 'date-fns/locale';
 import { ChevronLeft, ChevronRight, Grid3X3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { MonthView } from './MonthView';
@@ -12,14 +13,21 @@ import { DayDetailPanel } from './DayDetailPanel';
 import { PlanStatusBar } from './PlanStatusBar';
 import { LeaveHorizonLine } from './LeaveHorizonLine';
 import { MiniMonthStrip } from './MiniMonthStrip';
+import { MonthAgenda } from './MonthAgenda';
+import { PlanFeedback } from './PlanFeedback';
 import posthog from 'posthog-js';
 import { useCalculatedLeave, usePeriods, useUi, useWizard } from '@/store/hooks';
+import { usePlannerStore } from '@/store';
 import { LEAVE_CONFIG } from '@/lib/constants';
+import { calculateGapCoverage, type UncoveredRange } from '@/lib/calculator/gap-coverage';
+import { formatWorkdays } from '@/lib/format';
 import type { CustomPeriod } from '@/lib/types';
 
 export function PlannerCalendar() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [srAnnouncement, setSrAnnouncement] = useState('');
+  // Melding etter en endring: hva som skjedde, og om det kan angres
+  const [feedback, setFeedback] = useState<{ message: string; canUndo: boolean } | null>(null);
+  const undo = usePlannerStore((s) => s.undo);
 
   // Store state
   const { dueDate, coverage, rights, daycareStartDate, daycareEnabled } = useWizard();
@@ -37,6 +45,8 @@ export function PlannerCalendar() {
     selectDate,
     clearSelectedDate,
     openPeriodModal,
+    openPeriodDraft,
+    periodDraft,
     closePeriodModal,
   } = useUi();
 
@@ -50,7 +60,7 @@ export function PlannerCalendar() {
       setShowMiniMonths(posthog.isFeatureEnabled('calendar-mini-months') === true);
     };
     check();
-    posthog.onFeatureFlags(check);
+    return posthog.onFeatureFlags(check);
   }, []);
 
   const navigateMonthWithDirection = useCallback(
@@ -121,49 +131,100 @@ export function PlannerCalendar() {
     [periods, openPeriodModal],
   );
 
+  // Gapet og hvor mye som er dekket. Bare når barnehagestart er valgt.
+  const gapCoverage = useMemo(
+    () =>
+      daycareEnabled && daycareStartDate ? calculateGapCoverage(leaveResult.gap, periods) : null,
+    [daycareEnabled, daycareStartDate, leaveResult.gap, periods],
+  );
+
+  // Etter en endring: si hva som skjedde, og hvordan gapet endret seg
+  const reportChange = useCallback(
+    (action: string) => {
+      const before = gapCoverage?.remainingDays ?? null;
+      let message = `${action}.`;
+      if (before !== null && daycareEnabled && daycareStartDate) {
+        // Storen er oppdatert synkront, så den nye dekningen kan regnes ut med en gang
+        const after = calculateGapCoverage(leaveResult.gap, usePlannerStore.getState().periods)
+          .remainingDays;
+        if (after !== before) {
+          message +=
+            after === 0
+              ? ' Gapet er nå dekket.'
+              : ` Gapet er nå ${formatWorkdays(after)} (var ${formatWorkdays(before)}).`;
+        }
+      }
+      setFeedback({ message, canUndo: true });
+    },
+    [gapCoverage, daycareEnabled, daycareStartDate, leaveResult.gap],
+  );
+
   // Handle period save from modal
   const handlePeriodSave = useCallback(
     (periodData: Omit<CustomPeriod, 'id'>) => {
       addPeriod(periodData);
-      setSrAnnouncement('Periode lagt til');
+      reportChange('Perioden er lagt til');
     },
-    [addPeriod],
+    [addPeriod, reportChange],
   );
 
   // Handle period update from modal
   const handlePeriodUpdate = useCallback(
     (id: string, updates: Partial<CustomPeriod>) => {
       updatePeriod(id, updates);
-      setSrAnnouncement('Periode oppdatert');
+      reportChange('Perioden er endret');
     },
-    [updatePeriod],
+    [updatePeriod, reportChange],
   );
 
   // Handle period delete from modal
   const handlePeriodDelete = useCallback(
     (id: string) => {
       deletePeriod(id);
-      setSrAnnouncement('Periode slettet');
+      reportChange('Perioden er slettet');
     },
-    [deletePeriod],
+    [deletePeriod, reportChange],
+  );
+
+  const handleUndo = useCallback(() => {
+    undo();
+    setFeedback({ message: 'Endringen er angret.', canUndo: false });
+  }, [undo]);
+
+  const dismissFeedback = useCallback(() => setFeedback(null), []);
+
+  // «Fyll gapet»: åpner «Ny periode» med ferie i det udekkede området
+  const handleFillGap = useCallback(
+    (range: UncoveredRange) => {
+      posthog.capture('gap_fill_opened', { work_days: range.workDays });
+      openPeriodDraft({
+        type: 'ferie',
+        // Den som har permisjon sist, tar som regel ferien etterpå
+        parent: rights === 'mother-only' ? 'mother' : 'father',
+        startDate: range.start,
+        endDate: range.end,
+      });
+    },
+    [openPeriodDraft, rights],
   );
 
   // Swipe handling for mobile navigation
-  const touchStartX = useRef<number | null>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
+    touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
   }, []);
 
   const handleTouchEnd = useCallback(
     (e: React.TouchEvent) => {
-      if (touchStartX.current === null) return;
+      if (touchStart.current === null) return;
 
-      const touchEndX = e.changedTouches[0].clientX;
-      const diff = touchStartX.current - touchEndX;
-      const threshold = 50;
+      const diff = touchStart.current.x - e.changedTouches[0].clientX;
+      const diffY = touchStart.current.y - e.changedTouches[0].clientY;
+      const threshold = 60;
 
-      if (Math.abs(diff) > threshold) {
+      // Skrå scrolling skal ikke bytte måned: sveipet må være klart mer vannrett enn loddrett
+      if (Math.abs(diff) > threshold && Math.abs(diff) > Math.abs(diffY) * 1.5) {
         if (diff > 0) {
           navigateMonthWithDirection(1);
         } else {
@@ -171,7 +232,7 @@ export function PlannerCalendar() {
         }
       }
 
-      touchStartX.current = null;
+      touchStart.current = null;
     },
     [navigateMonthWithDirection],
   );
@@ -205,11 +266,7 @@ export function PlannerCalendar() {
   }, [leaveResult]);
 
   return (
-    <div>
-      {/* Screen reader announcements */}
-      <div aria-live="polite" aria-atomic="true" className="sr-only">
-        {srAnnouncement}
-      </div>
+    <div className="pb-24">
       <div className="space-y-4">
         {/* Permisjonshorisont — persistent tidslinje */}
         <PlanStatusBar
@@ -217,6 +274,7 @@ export function PlannerCalendar() {
           customPeriods={periods}
           daycareEnabled={daycareEnabled}
           daycareDate={daycareEnabled ? daycareStartDate ?? null : null}
+          onFillGap={handleFillGap}
         />
         <LeaveHorizonLine
           leaveResult={leaveResult}
@@ -238,8 +296,11 @@ export function PlannerCalendar() {
           />
         )}
 
-        {/* Navigation header */}
-        <div className="flex items-center justify-between">
+        {/* Navigasjon: månedsnavnet står sammen med pilene, og oversikten har tekst */}
+        <div className="flex items-center gap-1">
+          <h3 aria-live="polite" className="flex-1 text-xl font-bold capitalize">
+            {format(activeMonth, 'MMMM yyyy', { locale: nb })}
+          </h3>
           <Button
             variant="ghost"
             size="icon"
@@ -248,20 +309,6 @@ export function PlannerCalendar() {
           >
             <ChevronLeft className="w-5 h-5" />
           </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              posthog.capture('year_overview_opened');
-              setShowMonthOverview(true);
-            }}
-            className="flex items-center gap-2"
-          >
-            <Grid3X3 className="w-4 h-4" />
-            <span className="hidden sm:inline">Oversikt</span>
-          </Button>
-
           <Button
             variant="ghost"
             size="icon"
@@ -270,34 +317,52 @@ export function PlannerCalendar() {
           >
             <ChevronRight className="w-5 h-5" />
           </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              posthog.capture('year_overview_opened');
+              setShowMonthOverview(true);
+            }}
+            className="ml-1 flex items-center gap-1.5"
+          >
+            <Grid3X3 className="w-4 h-4" aria-hidden="true" />
+            Oversikt
+          </Button>
         </div>
 
-        {/* Color legend */}
-        <ul className="grid grid-cols-3 gap-x-3 gap-y-1.5 justify-items-start sm:flex sm:flex-wrap sm:justify-center text-xs text-muted-foreground list-none">
-          <li className="flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-sm bg-mother-base" role="img" aria-label="Mor farge" />
+        {/* Fargeforklaring. Rutene er pynt; teksten sier hva fargen betyr. */}
+        <ul aria-label="Fargeforklaring" className="grid grid-cols-4 gap-x-2 gap-y-1.5 justify-items-start sm:flex sm:flex-wrap sm:justify-center sm:gap-x-4 text-xs text-muted-foreground list-none">
+          <li className="flex items-center gap-1.5">
+            <span aria-hidden="true" className="size-3 rounded-sm bg-mother-base" />
             <span>Mor</span>
           </li>
-          <li className="flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-sm bg-father-base" role="img" aria-label="Far farge" />
+          <li className="flex items-center gap-1.5">
+            <span aria-hidden="true" className="size-3 rounded-sm bg-father-base" />
             <span>Far</span>
           </li>
-          <li className="flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-sm bg-gap-hatch" role="img" aria-label="Gap farge" />
-            <span>Gap</span>
+          <li className="flex items-center gap-1.5">
+            <span aria-hidden="true" className="size-3 rounded-sm bg-mother-light" />
+            <span>Ferie</span>
           </li>
-          <li className="flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-sm bg-unpaid opacity-60" role="img" aria-label="Ulønnet farge" />
+          <li className="flex items-center gap-1.5">
+            <span aria-hidden="true" className="size-3 rounded-sm bg-unpaid opacity-80" />
             <span>Ulønnet</span>
           </li>
-          <li className="flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-full ring-2 ring-duedate" role="img" aria-label="Termin markør" />
+          {daycareEnabled && (
+            <li className="flex items-center gap-1.5">
+              <span aria-hidden="true" className="size-3 rounded-sm bg-gap-hatch" />
+              <span>Gap</span>
+            </li>
+          )}
+          <li className="flex items-center gap-1.5">
+            <span aria-hidden="true" className="size-3 rounded-full ring-2 ring-inset ring-duedate" />
             <span>Termin</span>
           </li>
           {daycareEnabled && (
-            <li className="flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded-full ring-2 ring-daycare" role="img" aria-label="Barnehagestart markør" />
-              <span>Barnehagestart</span>
+            <li className="flex items-center gap-1.5">
+              <span aria-hidden="true" className="size-3 rounded-full ring-2 ring-inset ring-daycare" />
+              <span>Barnehage</span>
             </li>
           )}
         </ul>
@@ -327,11 +392,20 @@ export function PlannerCalendar() {
               customPeriods={periods}
               lockedDates={lockedDates}
               gap={daycareEnabled && daycareStartDate ? leaveResult.gap : undefined}
-              onPeriodSelect={handlePeriodSelect}
               onDateSelect={handleDateSelect}
             />
           </div>
         </div>
+
+        <MonthAgenda
+          month={activeMonth}
+          periods={periods}
+          uncoveredRanges={gapCoverage?.uncoveredRanges ?? []}
+          dueDate={dueDate}
+          daycareStart={daycareEnabled ? daycareStartDate ?? undefined : undefined}
+          onEditPeriod={handlePeriodSelect}
+          onFillGap={handleFillGap}
+        />
 
         {/* Aktivitetskrav-informasjon: kun synlig ved far-only */}
         {rights === 'father-only' && (
@@ -377,6 +451,14 @@ export function PlannerCalendar() {
         />
       )}
 
+      {feedback && (
+        <PlanFeedback
+          message={feedback.message}
+          onUndo={feedback.canUndo ? handleUndo : undefined}
+          onDismiss={dismissFeedback}
+        />
+      )}
+
       {/* FAB for adding new periods — hidden during overlays */}
       {!showDayDetail && !showMonthOverview && <AddPeriodFab onClick={() => openPeriodModal()} />}
 
@@ -384,6 +466,7 @@ export function PlannerCalendar() {
       <PeriodModal
         open={showPeriodModal}
         period={editingPeriod}
+        draft={periodDraft}
         rights={rights}
         leaveResult={leaveResult}
         customPeriods={periods}

@@ -67,7 +67,7 @@ function renderBand(
         style={band.inlineStyle}
       />
       {band.showLabel && (
-        <span className="relative pl-1 min-w-0 text-[11px] leading-[14px] font-medium text-foreground/70 whitespace-nowrap truncate">
+        <span className="relative pl-1 min-w-0 text-[11px] leading-[14px] font-medium text-foreground whitespace-nowrap truncate">
           {band.label}
         </span>
       )}
@@ -85,7 +85,8 @@ export function PeriodBandRenderer({
   }
 
   return (
-    <div aria-hidden="true" className="relative h-7 pointer-events-none -mt-0.5">
+    // Bjelkene ligger oppå nederste del av ukeraden (mor øverst, far nederst)
+    <div aria-hidden="true" className="absolute inset-x-0 bottom-1 h-7 pointer-events-none">
       {motherBands.map((band) => renderBand(band, true, onPeriodSelect))}
       {fatherBands.map((band) => renderBand(band, false, onPeriodSelect))}
     </div>
