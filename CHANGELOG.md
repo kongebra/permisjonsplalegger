@@ -8,6 +8,7 @@
 
 - Nytt utseende med permisjonslinje på forsiden og tydelig gap i kalenderen
 - Kalenderen hjelper deg å fylle gapet, og viser periodene i en liste
+- Ny tidslinje over kalenderen som viser hvem som er hjemme og hvor gapet er
 
 ### Rettet
 
