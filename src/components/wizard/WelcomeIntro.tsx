@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { AlertTriangle } from "lucide-react";
-import posthog from "posthog-js";
+import { trackEvent } from "@/lib/analytics";
 
 interface WelcomeIntroProps {
   onStart: () => void;
@@ -43,7 +43,7 @@ export function WelcomeIntro({ onStart }: WelcomeIntroProps) {
 
       <Button
         onClick={() => {
-          posthog.capture("wizard_started");
+          trackEvent("wizard_started");
           onStart();
         }}
         size="lg"

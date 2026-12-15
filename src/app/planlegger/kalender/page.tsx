@@ -6,7 +6,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { usePlannerStore } from '@/store';
 import { PlannerCalendar, CalendarOnboarding, CalendarSkeleton } from '@/components/planner';
 import dynamic from 'next/dynamic';
-import posthog from 'posthog-js';
+import { trackEvent } from '@/lib/analytics';
 
 const PlannerEconomy = dynamic(
   () => import('@/components/planner/PlannerEconomy').then(m => ({ default: m.PlannerEconomy }))
@@ -31,7 +31,7 @@ export default function KalenderPage() {
   const handleTabChange = (value: string) => {
     if (value === 'okonomi' && !hasTrackedEconomyView.current) {
       hasTrackedEconomyView.current = true;
-      posthog.capture('economy_comparison_viewed');
+      trackEvent('economy_comparison_viewed');
     }
   };
 

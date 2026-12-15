@@ -13,6 +13,8 @@
 ### Rettet
 
 - Sikkerhetsoppdatering av rammeverket appen er bygget på
+- Sikkerhetsoppdatering av pakkene appen bruker
+- Appen logger ikke feil når statistikk er slått av
 
 ## 2026-10-17
 

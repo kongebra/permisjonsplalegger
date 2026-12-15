@@ -2,7 +2,7 @@
 
 import { Card, CardContent } from "@/components/ui/card";
 import { CalendarHeart, ArrowRight, RotateCcw, Info } from "lucide-react";
-import posthog from "posthog-js";
+import { trackEvent } from "@/lib/analytics";
 
 interface WelcomeBackProps {
   onContinue: () => void;
@@ -29,7 +29,7 @@ export function WelcomeBack({ onContinue, onStartNew }: WelcomeBackProps) {
         {/* Choice cards */}
         <div className="grid gap-3">
           <button className="text-left w-full" onClick={() => {
-            posthog.capture('returning_user_decision', { choice: 'continue' });
+            trackEvent('returning_user_decision', { choice: 'continue' });
             onContinue();
           }}>
             <Card className="transition-colors hover:border-primary/50 cursor-pointer">
@@ -48,7 +48,7 @@ export function WelcomeBack({ onContinue, onStartNew }: WelcomeBackProps) {
           </button>
 
           <button className="text-left w-full" onClick={() => {
-            posthog.capture('returning_user_decision', { choice: 'start_new' });
+            trackEvent('returning_user_decision', { choice: 'start_new' });
             onStartNew();
           }}>
             <Card className="transition-colors hover:border-muted-foreground/30 cursor-pointer">

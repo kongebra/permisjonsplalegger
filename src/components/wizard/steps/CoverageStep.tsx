@@ -7,7 +7,7 @@ import { formatCurrency } from "@/lib/format";
 import type { Coverage, ParentRights } from "@/lib/types";
 import { Percent, Clock } from "lucide-react";
 import { GlossaryTerm } from "@/components/ui/glossary-term";
-import posthog from "posthog-js";
+import { trackEvent } from "@/lib/analytics";
 
 interface CoverageStepProps {
   value: Coverage;
@@ -45,7 +45,7 @@ export function CoverageStep({ value, rights, onChange }: CoverageStepProps) {
   const weeksFor = (coverage: Coverage) => (coverage === 100 ? weeks100 : weeks80);
 
   const handleCoverageSelect = (newValue: Coverage) => {
-    posthog.capture("coverage_selected", {
+    trackEvent("coverage_selected", {
       coverage: newValue,
       weeks: weeksFor(newValue),
     });

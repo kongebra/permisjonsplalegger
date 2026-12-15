@@ -16,6 +16,7 @@ import { MiniMonthStrip } from './MiniMonthStrip';
 import { MonthAgenda } from './MonthAgenda';
 import { PlanFeedback } from './PlanFeedback';
 import posthog from 'posthog-js';
+import { trackEvent } from '@/lib/analytics';
 import { useCalculatedLeave, usePeriods, useUi, useWizard } from '@/store/hooks';
 import { usePlannerStore } from '@/store';
 import { LEAVE_CONFIG } from '@/lib/constants';
@@ -196,7 +197,7 @@ export function PlannerCalendar() {
   // «Fyll gapet»: åpner «Ny periode» med ferie i det udekkede området
   const handleFillGap = useCallback(
     (range: UncoveredRange) => {
-      posthog.capture('gap_fill_opened', { work_days: range.workDays });
+      trackEvent('gap_fill_opened', { work_days: range.workDays });
       openPeriodDraft({
         type: 'ferie',
         // Den som har permisjon sist, tar som regel ferien etterpå
@@ -324,7 +325,7 @@ export function PlannerCalendar() {
             variant="outline"
             size="sm"
             onClick={() => {
-              posthog.capture('year_overview_opened');
+              trackEvent('year_overview_opened');
               setShowMonthOverview(true);
             }}
             className="ml-1 flex items-center gap-1.5"

@@ -10,7 +10,7 @@ import type { Coverage, ParentRights, JobSettings, LeaveResult, ParentEconomy, E
 import { format } from 'date-fns';
 import { nb } from 'date-fns/locale';
 import { CalendarDays, Users, Percent, Baby, Briefcase, AlertCircle, ChevronRight, ChevronDown, Wallet, Lightbulb, ArrowRight } from 'lucide-react';
-import posthog from 'posthog-js';
+import { trackEvent } from '@/lib/analytics';
 
 interface SummaryStepProps {
   dueDate: Date;
@@ -211,7 +211,7 @@ function RecommendationBox({ economyResult, rights, gap80WorkDays, gap100WorkDay
     const newShowExplanation = !showExplanation;
     setShowExplanation(newShowExplanation);
     if (newShowExplanation) {
-      posthog.capture('recommendation_expanded', {
+      trackEvent('recommendation_expanded', {
         recommended_coverage: recommendedCoverage,
       });
     }
