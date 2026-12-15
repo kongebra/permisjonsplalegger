@@ -6,7 +6,6 @@ description: Sjekker at NAV-konstantene i src/lib/constants.ts (G, foreldrepenge
 # nav-compliant
 
 Sammenlign verdiene under mot `docs/nav/` og rapporter avvik.
-Les kildefilene parallelt.
 Dette er en ren lesesjekk: rediger ikke noe uten at brukeren ber om det.
 
 ## 1. G-beløpet
@@ -15,7 +14,7 @@ Kilde: `docs/nav/grunnbelopet.md`.
 
 - Gjeldende G i docs (raden med nyeste dato) er lik `G` i `src/lib/constants.ts`.
 - Datoen i kommentaren på `G` er lik effektiv dato i docs.
-- 6G-taket er ikke hardkodet: `grep -n "6 \* G" src/lib/calculator/economy.ts` skal gi treff.
+- 6G-taket er ikke hardkodet: `MAX_BASIS` i `src/lib/constants.ts` er `6 * G`, og `src/lib/calculator/economy.ts` bruker `MAX_BASIS`.
 
 ## 2. Foreldrepengekvoter
 
@@ -65,8 +64,8 @@ Grupper funnene slik, og list alt som er OK til slutt med ✓:
   → Oppdater: export const G = <docs-verdi>; // Per 1. mai <år>
 
 ### Advarsel (avrunding/datokommentar)
-- LEAVE_CONFIG[80].shared er 20 - NAV sier "20 uker og 1 dag"
-  → Avrunding er bevisst - legg til kommentar hvis den mangler
+- <felt> er <kode-verdi> - NAV sier "<kode-verdi> uker og 1 dag", og linjen mangler kommentar om avrunding
+  → Legg til kommentar om at avrundingen er bevisst
 
 ## OK
 - FERIEPENGER_RATE: 0.102 ✓

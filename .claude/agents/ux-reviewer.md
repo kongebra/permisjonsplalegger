@@ -21,7 +21,7 @@ Work only from the source, the docs and cited standards, and label every finding
 
 - `src/components/wizard/` for the setup steps.
 - `src/components/planner/` and `src/components/calendar/` for the calendar, day detail, period modal and economy views.
-- `src/components/picker/` and `src/components/input/` for date and period entry.
+- `src/components/picker/` for date and period entry.
 - `src/components/results/` for the comparison of 80% and 100% coverage.
 - `src/components/ui/` for shared primitives.
 
