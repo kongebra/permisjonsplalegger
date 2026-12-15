@@ -7,19 +7,19 @@ const EXPECTED: Record<
   { summary: RegExp; weeks100: string; weeks80: string; quota: string }
 > = {
   'mother-only': {
-    summary: /Mor 49uk[\s\S]*Far 0uk/,
+    summary: /Mor 49 uker/,
     weeks100: '100% dekning (49 uker)',
     weeks80: '80% dekning (61 uker)',
     quota: 'Mors permisjon',
   },
   'father-only': {
-    summary: /Mor 0uk[\s\S]*Far 40uk/,
+    summary: /Far 40 uker/,
     weeks100: '100% dekning (40 uker)',
     weeks80: '80% dekning (52 uker)',
     quota: 'Fars kvote',
   },
   both: {
-    summary: /Mor 26uk[\s\S]*Far 23uk/,
+    summary: /Mor 26 uker[\s\S]*Far 23 uker/,
     weeks100: '100% dekning (49 uker)',
     weeks80: '80% dekning (61 uker)',
     quota: 'Fellesperiode',

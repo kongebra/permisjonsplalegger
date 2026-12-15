@@ -79,22 +79,28 @@ test.describe('Tilgjengelighet: Kalender (/planlegger/kalender)', () => {
     await expect(page.getByText('Kvoteoversikt')).toBeVisible();
 
     await kalenderTab.click();
-    // Calendar should have legend items — use exact match to avoid period band labels
-    await expect(page.getByText('Mor', { exact: true })).toBeVisible();
+    // Fargeforklaringen er synlig igjen når kalenderfanen er valgt
+    const legend = page.getByRole('list', { name: 'Fargeforklaring' });
+    await expect(legend.getByText('Mor', { exact: true })).toBeVisible();
   });
 
   test('Legender bruker <ul>/<li> semantisk', async ({ page }) => {
-    const legend = page.locator('ul').filter({ hasText: 'Mor' }).first();
+    const legend = page.getByRole('list', { name: 'Fargeforklaring' });
     await expect(legend).toBeVisible();
 
     const items = legend.locator('li');
     expect(await items.count()).toBeGreaterThanOrEqual(4);
   });
 
-  test('Fargeprøver har role="img" og aria-label', async ({ page }) => {
-    const colorSwatches = page.locator('[role="img"][aria-label*="farge"]');
+  test('Fargeprøver er pynt ved siden av synlig tekst', async ({ page }) => {
+    const items = page.getByRole('list', { name: 'Fargeforklaring' }).getByRole('listitem');
     // Poll: fargeprøvene rendres etter første paint, og count() venter ikke selv
-    await expect.poll(() => colorSwatches.count()).toBeGreaterThanOrEqual(4);
+    await expect.poll(() => items.count()).toBeGreaterThanOrEqual(4);
+    for (const item of await items.all()) {
+      // Ruten skjules for skjermleser, og teksten bærer betydningen
+      await expect(item.locator('[aria-hidden="true"]')).toHaveCount(1);
+      await expect(item).not.toHaveText('');
+    }
   });
 
   test('Månedsnavigasjon fungerer med tastatur', async ({ page }) => {
@@ -148,14 +154,20 @@ test.describe('Tilgjengelighet: Årsoversikt', () => {
     await expect(page.getByText('Årsoversikt')).not.toBeVisible();
   });
 
-  test('Legender i årsoversikt har role="img"', async ({ page }) => {
+  test('Fargeprøver i årsoversikten er pynt ved siden av synlig tekst', async ({ page }) => {
     const oversiktBtn = page.getByRole('button', { name: /oversikt/i });
     await oversiktBtn.click();
 
     await page.waitForSelector('text=Årsoversikt', { timeout: 5000 });
 
-    const colorSwatches = page.locator('[role="img"][aria-label*="farge"]');
-    expect(await colorSwatches.count()).toBeGreaterThanOrEqual(2);
+    const items = page
+      .getByRole('list', { name: 'Fargeforklaring for årsoversikten' })
+      .getByRole('listitem');
+    expect(await items.count()).toBeGreaterThanOrEqual(2);
+    for (const item of await items.all()) {
+      await expect(item.locator('[aria-hidden="true"]')).toHaveCount(1);
+      await expect(item).not.toHaveText('');
+    }
   });
 });
 

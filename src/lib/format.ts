@@ -2,6 +2,8 @@
  * Shared formatting utilities
  */
 
+import { format, isSameDay, isSameMonth, isSameYear, subDays } from 'date-fns';
+import { nb } from 'date-fns/locale';
 import { WORK_DAYS_PER_WEEK } from './constants';
 
 export function formatCurrency(value: number): string {
@@ -37,4 +39,20 @@ export function formatWorkdays(workDays: number): string {
   const days = workDays % WORK_DAYS_PER_WEEK;
   if (weeks === 0) return formatDays(days);
   return days > 0 ? `${formatWeeks(weeks)} ${formatDays(days)}` : formatWeeks(weeks);
+}
+
+/**
+ * Datoområde for visning, med inklusiv sluttdato (internt er slutten eksklusiv):
+ * "20.–31. juli", "28. juli – 3. aug." og "28. des. 2027 – 3. jan. 2028".
+ */
+export function formatDateRange(start: Date, endExclusive: Date): string {
+  const last = subDays(endExclusive, 1);
+  if (isSameDay(start, last)) return format(start, 'd. MMMM', { locale: nb });
+  if (!isSameYear(start, last)) {
+    return `${format(start, 'd. MMM yyyy', { locale: nb })} – ${format(last, 'd. MMM yyyy', { locale: nb })}`;
+  }
+  if (isSameMonth(start, last)) {
+    return `${format(start, 'd.', { locale: nb })}–${format(last, 'd. MMMM', { locale: nb })}`;
+  }
+  return `${format(start, 'd. MMM', { locale: nb })} – ${format(last, 'd. MMM', { locale: nb })}`;
 }

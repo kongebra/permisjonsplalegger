@@ -9,9 +9,7 @@ import {
   eachWeekOfInterval,
   eachDayOfInterval,
   startOfDay,
-  format,
 } from 'date-fns';
-import { nb } from 'date-fns/locale';
 import { MonthGrid } from '@/components/calendar';
 import { resolveDayData, resolveBands, NO_GAP } from '@/components/calendar';
 import type { PeriodBandData } from '@/components/calendar';
@@ -27,7 +25,6 @@ interface MonthViewProps {
   lockedDates: { start: Date; end: Date }[];
   /** Gapet før barnehagestart. Utelates når barnehage ikke er valgt. */
   gap?: GapInfo;
-  onPeriodSelect?: (periodId: string) => void;
   onDateSelect?: (date: Date) => void;
 }
 
@@ -39,7 +36,6 @@ export function MonthView({
   customPeriods,
   lockedDates,
   gap,
-  onPeriodSelect,
   onDateSelect,
 }: MonthViewProps) {
   const today = useMemo(() => startOfDay(new Date()), []);
@@ -80,27 +76,32 @@ export function MonthView({
   const weekBands = useMemo(() => {
     const weeks = eachWeekOfInterval(calendarRange, { weekStartsOn: 1 });
     const bands = new Map<string, { mother: PeriodBandData[]; father: PeriodBandData[] }>();
+    // Etiketten vises bare første gang en periode dukker opp i måneden. Resten av ukene
+    // viser bare fargen, ellers gjentas «Mor permisjon» under hver eneste uke.
+    const labelled = new Set<string>();
     for (const weekStart of weeks) {
-      bands.set(weekStart.toISOString(), resolveBands(weekStart, segments, customPeriods));
+      const week = resolveBands(weekStart, segments, customPeriods);
+      for (const band of [...week.mother, ...week.father]) {
+        if (!band.showLabel) continue;
+        if (labelled.has(band.id)) band.showLabel = false;
+        else labelled.add(band.id);
+      }
+      bands.set(weekStart.toISOString(), week);
     }
     return bands;
   }, [calendarRange, segments, customPeriods]);
 
   return (
     <>
-      {/* Month header */}
-      <h3 className="text-lg font-semibold text-center mb-4 capitalize">
-        {format(month, 'MMMM yyyy', { locale: nb })}
-      </h3>
-
       <MonthGrid
         month={month}
         days={days}
         weekBands={weekBands}
         interactive={false}
         showHeader={false}
+        // Bjelkene ligger over dagrutene og tar ikke imot trykk. Trykk på en dag åpner
+        // dagpanelet, og «Perioder denne måneden» under kalenderen gir direkte redigering.
         callbacks={{
-          onPeriodSelect,
           onDateSelect,
         }}
       />

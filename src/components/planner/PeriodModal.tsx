@@ -28,13 +28,15 @@ import {
 } from '@/lib/calculator/placements';
 import { usePlannerStore } from '@/store';
 import { cn } from '@/lib/utils';
-import type { CustomPeriod, PlannerPeriodType, Parent, ParentRights, LeaveResult } from '@/lib/types';
+import type { CustomPeriod, PeriodDraft, PlannerPeriodType, Parent, ParentRights, LeaveResult } from '@/lib/types';
 import { CalendarDays, Trash2 } from 'lucide-react';
 import posthog from 'posthog-js';
 
 interface PeriodModalProps {
   open: boolean;
   period: CustomPeriod | null;
+  /** Forslag til ny periode (brukes bare når period er null) */
+  draft?: PeriodDraft | null;
   rights: ParentRights;
   leaveResult?: LeaveResult;
   customPeriods?: CustomPeriod[];
@@ -163,6 +165,7 @@ function ChoiceGroup<T extends string>({
 
 function PeriodModalContent({
   period,
+  draft,
   rights,
   leaveResult,
   customPeriods: allPeriods,
@@ -182,16 +185,20 @@ function PeriodModalContent({
     ? leaveResult.mother.end
     : (leaveResult?.father.end ?? new Date());
 
-  const [type, setType] = useState<PlannerPeriodType>(period?.type ?? 'ferie');
+  // Et forslag (f.eks. «Fyll gapet») gir type, forelder og datoer, og datoene står som egne valg
+  const initial = period ?? draft ?? null;
+  const [type, setType] = useState<PlannerPeriodType>(initial?.type ?? 'ferie');
   const [parent, setParent] = useState<Parent>(
-    period?.parent ?? (rights === 'father-only' ? 'father' : 'mother'),
+    initial?.parent ?? (rights === 'father-only' ? 'father' : 'mother'),
   );
-  // Egne datoer: gjelder ved redigering og når brukeren velger datoene selv
-  const [customStart, setCustomStart] = useState<Date>(period?.startDate ?? defaultStart);
-  const [customEnd, setCustomEnd] = useState<Date>(period?.endDate ?? addDays(defaultStart, 14));
+  // Egne datoer: gjelder ved redigering, ved forslag og når brukeren velger datoene selv
+  const [customStart, setCustomStart] = useState<Date>(initial?.startDate ?? defaultStart);
+  const [customEnd, setCustomEnd] = useState<Date>(initial?.endDate ?? addDays(defaultStart, 14));
   // Lengden på perioden beholdes når brukeren bytter plassering
-  const [durationDays, setDurationDays] = useState(14);
-  const [placementId, setPlacementId] = useState<PlacementId>('after');
+  const [durationDays, setDurationDays] = useState(
+    draft ? differenceInDays(draft.endDate, draft.startDate) : 14,
+  );
+  const [placementId, setPlacementId] = useState<PlacementId>(draft ? 'custom' : 'after');
   // Hva som sist endret seg, slik at live-regionen bare annonserer etter en handling
   const [lastChange, setLastChange] = useState<'parent' | 'other' | null>(null);
   const [label, setLabel] = useState(period?.label ?? '');
@@ -600,6 +607,7 @@ function PeriodModalContent({
 export function PeriodModal({
   open,
   period,
+  draft,
   rights,
   leaveResult,
   customPeriods,
@@ -610,7 +618,7 @@ export function PeriodModal({
   onUpdate,
   onDelete,
 }: PeriodModalProps) {
-  const contentKey = period?.id ?? 'new-period';
+  const contentKey = period?.id ?? (draft ? `draft-${draft.startDate.getTime()}` : 'new-period');
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
@@ -618,6 +626,7 @@ export function PeriodModal({
         <PeriodModalContent
           key={contentKey}
           period={period}
+          draft={period ? null : draft}
           rights={rights}
           leaveResult={leaveResult}
           customPeriods={customPeriods}

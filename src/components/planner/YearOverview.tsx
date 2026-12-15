@@ -74,28 +74,28 @@ export function YearOverview({
       </div>
 
       {/* Legend */}
-      <ul className="border-t p-4 flex flex-wrap justify-center gap-6 text-sm list-none">
+      <ul aria-label="Fargeforklaring for årsoversikten" className="border-t p-4 flex flex-wrap justify-center gap-6 text-sm list-none">
         <li className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded-full bg-mother-strong" role="img" aria-label="Mor farge" />
+          <div className="w-3 h-3 rounded-full bg-mother-strong" aria-hidden="true" />
           <span>Mor</span>
         </li>
         <li className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded-full bg-father-strong" role="img" aria-label="Far farge" />
+          <div className="w-3 h-3 rounded-full bg-father-strong" aria-hidden="true" />
           <span>Far</span>
         </li>
         <li className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded-full bg-gradient-to-r from-mother-strong to-father-strong" role="img" aria-label="Overlapp farge" />
+          <div className="w-3 h-3 rounded-full bg-gradient-to-r from-mother-strong to-father-strong" aria-hidden="true" />
           <span>Overlapp</span>
         </li>
         {dueDate && (
           <li className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-duedate" role="img" aria-label="Termin markør" />
+            <div className="w-3 h-3 rounded-full bg-duedate" aria-hidden="true" />
             <span>Termin</span>
           </li>
         )}
         {daycareStart && (
           <li className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-daycare" role="img" aria-label="Barnehagestart markør" />
+            <div className="w-3 h-3 rounded-full bg-daycare" aria-hidden="true" />
             <span>Barnehagestart</span>
           </li>
         )}

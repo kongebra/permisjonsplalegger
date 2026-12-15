@@ -1,0 +1,71 @@
+import { test, expect } from '@playwright/test';
+import { completeWizard } from './helpers';
+
+/**
+ * Kalenderen: fyll gapet, angre, listen over måneden og piltaster i rutenettet.
+ * Termin 15. juni 2026 og barnehagestart 1. august 2027, så gapet ligger i juli 2027.
+ */
+test.describe('Kalender', () => {
+  test('«Fyll gapet med ferie» dekker gapet, og «Angre» tar det bort igjen', async ({ page }) => {
+    await completeWizard(page, { rights: 'both' });
+    const calendar = page.getByRole('tabpanel', { name: 'Kalender' });
+    const status = calendar.getByRole('status');
+    await expect(status).toContainText(/udekket\s+gap/);
+    await expect(status).toContainText(/Mangler dekning/);
+
+    await calendar.getByRole('button', { name: 'Fyll gapet med ferie' }).click();
+    const modal = page.getByRole('dialog', { name: 'Ny periode' });
+    await expect(modal.getByRole('radio', { name: 'Ferie' })).toBeChecked();
+    await expect(modal.getByRole('radio', { name: 'Velg datoer selv' })).toBeChecked();
+    await modal.getByRole('button', { name: 'Legg til' }).click();
+    await expect(modal).toBeHidden();
+
+    await expect(status).toContainText(/er dekket/);
+    const feedback = page.getByRole('status').filter({ hasText: 'Perioden er lagt til' });
+    await expect(feedback).toContainText('Gapet er nå dekket.');
+
+    await page.getByRole('button', { name: 'Angre endringen' }).click();
+    await expect(status).toContainText(/udekket\s+gap/);
+    await expect(page.getByRole('status').filter({ hasText: 'Endringen er angret.' })).toBeVisible();
+  });
+
+  test('Listen over måneden viser gapet, kan fylle det og åpne perioden igjen', async ({ page }) => {
+    await completeWizard(page, { rights: 'both' });
+    const calendar = page.getByRole('tabpanel', { name: 'Kalender' });
+    await calendar.getByRole('button', { name: /^Bhg / }).click();
+    await calendar.getByRole('button', { name: 'Forrige måned' }).click();
+    await expect(calendar.getByRole('heading', { name: 'juli 2027' })).toBeVisible();
+
+    const agenda = calendar.getByRole('region', { name: 'Perioder denne måneden' });
+    await expect(agenda).toContainText('Gap uten dekning');
+
+    await agenda.getByRole('button', { name: 'Fyll med ferie' }).click();
+    const modal = page.getByRole('dialog', { name: 'Ny periode' });
+    await modal.getByRole('button', { name: 'Legg til' }).click();
+    await expect(modal).toBeHidden();
+
+    // Ferien står i listen som en knapp med navn som sier hva som endres
+    await expect(agenda).not.toContainText('Gap uten dekning');
+    await agenda.getByRole('button', { name: /^Endre ferie for far,/ }).click();
+    await expect(page.getByRole('dialog', { name: 'Rediger periode' })).toBeVisible();
+  });
+
+  test('Rutenettet er ett tab-stopp, og piltastene flytter mellom dagene', async ({ page }) => {
+    await completeWizard(page, { rights: 'both' });
+    const calendar = page.getByRole('tabpanel', { name: 'Kalender' });
+    await calendar.getByRole('button', { name: /^Bhg / }).click();
+    await calendar.getByRole('button', { name: 'Forrige måned' }).click();
+    await expect(calendar.getByRole('heading', { name: 'juli 2027' })).toBeVisible();
+
+    await expect(calendar.locator('[role="gridcell"][tabindex="0"]')).toHaveCount(1);
+
+    await calendar.getByRole('gridcell', { name: /^onsdag 14\. juli 2027/ }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(calendar.getByRole('gridcell', { name: /^torsdag 15\. juli 2027/ })).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(calendar.getByRole('gridcell', { name: /^torsdag 22\. juli 2027/ })).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(calendar.getByRole('gridcell', { name: /^mandag 19\. juli 2027/ })).toBeFocused();
+    await expect(calendar.locator('[role="gridcell"][tabindex="0"]')).toHaveCount(1);
+  });
+});

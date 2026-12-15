@@ -2,7 +2,7 @@
 
 import { cn } from '@/lib/utils';
 import type { CalendarDayData } from './types';
-import { buildDayTooltip, buildDayAriaLabel } from './resolve-day';
+import { buildDayTooltip, buildDayAriaLabel, dateKey } from './resolve-day';
 
 interface DayCellProps {
   day: CalendarDayData;
@@ -15,6 +15,8 @@ interface DayCellProps {
   onPointerDown?: (date: Date) => void;
   onPointerEnter?: (date: Date) => void;
   isDragging?: boolean;
+  /** Settes av MonthGrid når pilene styrer fokus: 0 for dagen med fokus, ellers -1 */
+  rovingTabIndex?: 0 | -1;
 }
 
 export function DayCell({
@@ -28,6 +30,7 @@ export function DayCell({
   onPointerDown,
   onPointerEnter,
   isDragging,
+  rovingTabIndex,
 }: DayCellProps) {
   const tooltip = buildDayTooltip(day);
   const ariaLabel = buildDayAriaLabel(day);
@@ -146,9 +149,9 @@ export function DayCell({
     return (
       <div
         className={cn(
-          // Celler på maks 48x48px, sentrert i kolonnen. Med ren aspect-square ble de ~100px
-          // høye på brede skjermer og lot periodebjelken sveve i et stort tomrom mellom ukene.
-          'w-full max-w-12 h-12 justify-self-center rounded-sm flex items-center justify-center text-xs',
+          // Fast høyde med datoen øverst. Periodebjelkene ligger i nederste del av samme rad,
+          // slik at det er tydelig hvilken uke de hører til.
+          'w-full h-14 rounded-md flex items-start justify-center pt-1.5 text-xs',
           statusClassName,
           isUncoveredGap && 'bg-gap-hatch-soft',
           isRedDay && 'text-destructive font-bold',
@@ -160,7 +163,8 @@ export function DayCell({
         style={inlineStyle}
         title={tooltip}
         role="gridcell"
-        tabIndex={isClickable ? 0 : -1}
+        data-date={dateKey(day.date)}
+        tabIndex={isClickable ? (rovingTabIndex ?? 0) : -1}
         aria-label={ariaLabel}
         onClick={isClickable ? handleClick : undefined}
         onKeyDown={isClickable ? (e) => {

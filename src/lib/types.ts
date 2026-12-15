@@ -167,6 +167,17 @@ export interface CustomPeriod {
 }
 
 /**
+ * Forslag til en ny periode, f.eks. ferie som fyller gapet.
+ * Brukes til å åpne «Ny periode» med verdiene ferdig utfylt.
+ */
+export interface PeriodDraft {
+  type: PlannerPeriodType;
+  parent: Parent;
+  startDate: Date;
+  endDate: Date; // Eksklusiv
+}
+
+/**
  * Job settings for vacation day calculation
  */
 export interface JobSettings {

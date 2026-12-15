@@ -3,7 +3,7 @@
  */
 
 import type { StateCreator } from 'zustand';
-import type { Parent, PlannerPeriodType } from '@/lib/types';
+import type { Parent, PeriodDraft, PlannerPeriodType } from '@/lib/types';
 
 export interface UiSlice {
   // Period selection state
@@ -30,6 +30,8 @@ export interface UiSlice {
   // Modal state
   editingPeriodId: string | null;
   showPeriodModal: boolean;
+  /** Utfylte verdier når «Ny periode» åpnes med et forslag */
+  periodDraft: PeriodDraft | null;
 
   // Actions
   setSelectedPeriodType: (type: PlannerPeriodType) => void;
@@ -53,6 +55,7 @@ export interface UiSlice {
   clearSelectedDate: () => void;
 
   openPeriodModal: (periodId?: string) => void;
+  openPeriodDraft: (draft: PeriodDraft) => void;
   closePeriodModal: () => void;
 
   // Settings sheet
@@ -84,6 +87,7 @@ export const createUiSlice: StateCreator<UiSlice, [], [], UiSlice> = (set, get) 
 
   editingPeriodId: null,
   showPeriodModal: false,
+  periodDraft: null,
 
   showSettings: false,
 
@@ -178,12 +182,21 @@ export const createUiSlice: StateCreator<UiSlice, [], [], UiSlice> = (set, get) 
   openPeriodModal: (periodId) =>
     set({
       editingPeriodId: periodId ?? null,
+      periodDraft: null,
+      showPeriodModal: true,
+    }),
+
+  openPeriodDraft: (draft) =>
+    set({
+      editingPeriodId: null,
+      periodDraft: draft,
       showPeriodModal: true,
     }),
 
   closePeriodModal: () =>
     set({
       editingPeriodId: null,
+      periodDraft: null,
       showPeriodModal: false,
     }),
 
@@ -207,6 +220,7 @@ export const createUiSlice: StateCreator<UiSlice, [], [], UiSlice> = (set, get) 
       showDayDetail: false,
       editingPeriodId: null,
       showPeriodModal: false,
+      periodDraft: null,
       showSettings: false,
     }),
 });

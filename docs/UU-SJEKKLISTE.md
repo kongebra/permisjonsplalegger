@@ -56,15 +56,18 @@ Disse mønstrene er etablert i kodebasen og SKAL gjenbrukes:
 | Mønster | Brukes i | Beskrivelse |
 |---------|----------|-------------|
 | `focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none` | Alle custom-knapper | Standard fokusring |
-| `role="img" aria-label="..."` | Fargeprøver i legender | Ikke-tekst innhold |
+| `aria-hidden="true"` på fargeruten + synlig tekst ved siden av | Fargeprøver i legender og sammendrag | Ruten er pynt når teksten sier det samme (WCAG 1.1.1). `role="img"` med «Mor farge» ga dobbel opplesning |
 | `<fieldset role="radiogroup">` + `<legend>` + native `<input type="radio">` | Type, Forelder, Plassering og Farge i PeriodModal | Gjensidig utelukkende valg, se "Radiogrupper" under |
 | `aria-pressed={boolean}` | Kun ekte av/på-knapper | Ikke bruk til valg der bare ett kan være valgt |
 | `<fieldset>` + `<legend>` | Ja/Nei toggle-par | Gruppering av relaterte kontroller |
 | `aria-labelledby` + `aria-valuetext` | Sliders | Skjermleserstøtte for verdier |
-| `aria-live="polite"` + `aria-atomic="true"` | PlannerCalendar, sliders | Dynamiske oppdateringer |
+| `aria-live="polite"` + `aria-atomic="true"` | Sliders, månedsnavnet i kalenderen | Dynamiske oppdateringer |
+| `role="status"` i en melding med «Angre» og «Lukk» | PlanFeedback etter endring i kalenderen | Vises i 8 sekunder, pauses ved hover og fokus (WCAG 2.2.1). Ligger i `body` via portal |
+| Roving tabindex + piltaster (`←→↑↓`, `Home`, `End`) | Månedsrutenettet i kalenderen | Hele måneden er ett tab-stopp i stedet for 42 |
+| Liste med ekte knapper som alternativ til visuelle bjelker | «Perioder denne måneden» under kalenderen | Bjelkene i rutenettet er `aria-hidden` og tar ikke imot trykk; listen er veien til redigering for tastatur og skjermleser (WCAG 2.1.1, 2.5.8) |
 | `aria-live="assertive"` + `role="alert"` | Wizard hint-boks | Feilmeldinger |
 | `<nav aria-label="...">` | Wizard sticky-navigasjon | Navigasjonslandemerke |
-| `<ul>` + `<li>` | Legender | Semantiske lister |
+| `<ul aria-label="Fargeforklaring">` + `<li>` | Legender | Semantiske lister med navn |
 
 ---
 

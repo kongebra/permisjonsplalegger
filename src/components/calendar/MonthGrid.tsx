@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useCallback } from "react";
+import { useMemo, useCallback, useRef, useState } from "react";
 import {
   startOfMonth,
   endOfMonth,
@@ -9,6 +9,7 @@ import {
   eachWeekOfInterval,
   addDays,
   format,
+  isSameMonth,
 } from "date-fns";
 import { nb } from "date-fns/locale";
 import { cn } from "@/lib/utils";
@@ -78,6 +79,51 @@ export function MonthGrid({
     return map;
   }, [days]);
 
+  // Piltaster i hovedkalenderen: hele måneden er ett tab-stopp (roving tabindex),
+  // og pilene flytter fokus mellom dagene. Datovelgeren har sin egen logikk.
+  const gridRef = useRef<HTMLDivElement>(null);
+  const roving = !interactive && !pickerMode && !!callbacks?.onDateSelect;
+  const [focusKey, setFocusKey] = useState<string | null>(null);
+  const defaultKey = useMemo(() => {
+    const today = days.find((d) => d.isToday && isSameMonth(d.date, month));
+    const first = days.find((d) => isSameMonth(d.date, month));
+    return dateKey((today ?? first ?? days[0])?.date ?? month);
+  }, [days, month]);
+  const activeKey = focusKey && dayMap.has(focusKey) ? focusKey : defaultKey;
+
+  const handleGridKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (!roving) return;
+      const current = dayMap.get(activeKey);
+      if (!current) return;
+      const weekday = (current.date.getDay() + 6) % 7; // mandag = 0
+      const delta: Record<string, number> = {
+        ArrowLeft: -1,
+        ArrowRight: 1,
+        ArrowUp: -7,
+        ArrowDown: 7,
+        Home: -weekday,
+        End: 6 - weekday,
+      };
+      if (!(e.key in delta)) return;
+      e.preventDefault();
+      const nextKey = dateKey(addDays(current.date, delta[e.key]));
+      // Fokus blir innenfor ukene som vises
+      if (!dayMap.has(nextKey)) return;
+      setFocusKey(nextKey);
+      gridRef.current?.querySelector<HTMLElement>(`[data-date="${nextKey}"]`)?.focus();
+    },
+    [roving, dayMap, activeKey],
+  );
+
+  const handleGridFocus = useCallback(
+    (e: React.FocusEvent<HTMLDivElement>) => {
+      const key = (e.target as HTMLElement).dataset.date;
+      if (roving && key) setFocusKey(key);
+    },
+    [roving],
+  );
+
   const getDaysForWeek = useCallback(
     (weekStart: Date): CalendarDayData[] => {
       const weekDays: CalendarDayData[] = [];
@@ -96,9 +142,14 @@ export function MonthGrid({
 
   return (
     <div
+      ref={gridRef}
       className="select-none"
       role="grid"
       aria-label={format(month, "MMMM yyyy", { locale: nb })}
+      // Selve rutenettet tar ikke fokus med Tab; fokus ligger på én dag om gangen
+      tabIndex={roving ? -1 : undefined}
+      onKeyDown={roving ? handleGridKeyDown : undefined}
+      onFocus={roving ? handleGridFocus : undefined}
     >
       {showHeader && (
         <h3
@@ -162,6 +213,7 @@ export function MonthGrid({
                     onPointerDown={callbacks?.onPointerDown}
                     onPointerEnter={callbacks?.onPointerEnter}
                     isDragging={isDragging}
+                    rovingTabIndex={roving ? (dateKey(day.date) === activeKey ? 0 : -1) : undefined}
                   />
                 ))}
               </div>
