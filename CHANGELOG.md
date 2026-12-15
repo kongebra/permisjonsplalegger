@@ -8,6 +8,10 @@
 
 - Nytt utseende med permisjonslinje på forsiden og tydelig gap i kalenderen
 
+### Rettet
+
+- Sikkerhetsoppdatering av rammeverket appen er bygget på
+
 ## 2026-10-17
 
 ### Nytt
