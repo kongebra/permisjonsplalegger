@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import { differenceInDays } from 'date-fns';
-import { Wallet } from 'lucide-react';
+import { Check, Wallet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EconomyComparison } from '@/components/results/EconomyComparison';
 import { useEconomyComparison, useWizard, usePeriods } from '@/store/hooks';
@@ -153,25 +153,36 @@ export function PlannerEconomy() {
       <CumulativeLiquidityChart />
 
       {!economyResult ? (
-        <div className="flex flex-col items-center justify-center py-12 px-4 text-center space-y-4">
-          <div className="p-4 bg-muted rounded-full">
-            <Wallet className="w-8 h-8 text-muted-foreground" />
-          </div>
-          <div className="space-y-2">
-            <h3 className="text-lg font-semibold">Økonomisk sammenligning</h3>
-            <p className="text-sm text-muted-foreground max-w-sm">
-              Legg inn lønnsinformasjon for å se forskjellen mellom 80% og 100% dekningsgrad.
+        <section
+          aria-labelledby="okonomi-tom"
+          className="rounded-xl border bg-card p-5 sm:p-6 space-y-4"
+        >
+          <div className="space-y-1.5">
+            <h3 id="okonomi-tom" className="text-lg font-bold">Økonomisk sammenligning</h3>
+            <p className="text-sm text-muted-foreground">
+              Legg inn lønn for å se hva planen betyr for familiens økonomi:
             </p>
           </div>
-          <Button
-            variant="outline"
-            onClick={() => setShowSettings(true)}
-            className="flex items-center gap-2"
-          >
-            <Wallet className="w-4 h-4" />
-            Legg til lønn
-          </Button>
-        </div>
+          <ul className="space-y-2 text-sm">
+            {[
+              'Inntekt for familien måned for måned',
+              'Om 80 % eller 100 % dekningsgrad lønner seg for deres plan',
+              'Hva et udekket gap koster i tapt lønn',
+            ].map((item) => (
+              <li key={item} className="flex items-start gap-2">
+                <Check aria-hidden="true" className="w-4 h-4 mt-0.5 shrink-0 text-primary" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+            <Button onClick={() => setShowSettings(true)} className="min-h-11 sm:min-h-9">
+              <Wallet className="w-4 h-4" />
+              Legg til lønn
+            </Button>
+            <p className="text-xs text-muted-foreground">Lønnen lagres bare på denne enheten.</p>
+          </div>
+        </section>
       ) : (
         <EconomyComparison result={economyResult} rights={rights} />
       )}

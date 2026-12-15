@@ -125,7 +125,7 @@ export function DayCell({
           <span
             className={cn(
               'absolute bottom-0 left-0 right-0 h-[3px]',
-              day.isGapDay && 'bg-gap/50 border-t border-dashed border-gap-border/40',
+              day.isGapDay && 'bg-gap-hatch h-1',
               !day.isGapDay && hasMother && !hasFather && 'bg-mother-base/50',
               !day.isGapDay && hasFather && !hasMother && 'bg-father-base/50',
               !day.isGapDay && hasMother && hasFather && 'bg-gradient-to-r from-mother-base/50 to-father-base/50',
@@ -139,6 +139,10 @@ export function DayCell({
   // Non-interactive mode (CalendarTimeline): colored cell with day number
   if (!interactive) {
     const isClickable = !!onDateSelect;
+    // Gapdager uten ferie, ulønnet eller annet skraveres, samme regel som gap-varselet
+    const isUncoveredGap =
+      day.isGapDay &&
+      !day.periods.some((p) => p.type === 'ferie' || p.type === 'ulonnet' || p.type === 'annet');
     return (
       <div
         className={cn(
@@ -146,6 +150,7 @@ export function DayCell({
           // høye på brede skjermer og lot periodebjelken sveve i et stort tomrom mellom ukene.
           'w-full max-w-12 h-12 justify-self-center rounded-sm flex items-center justify-center text-xs',
           statusClassName,
+          isUncoveredGap && 'bg-gap-hatch-soft',
           isRedDay && 'text-destructive font-bold',
           day.isDueDate && 'ring-2 ring-duedate ring-inset font-bold',
           day.isDaycareStart && 'ring-2 ring-daycare ring-inset font-bold',

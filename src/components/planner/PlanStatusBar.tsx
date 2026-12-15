@@ -63,28 +63,39 @@ export function PlanStatusBar({
         <div
           role="status"
           className={cn(
-            'flex items-center gap-2 p-2 rounded-lg text-sm',
+            'p-2.5 rounded-lg text-sm space-y-2',
             gapInfo.isCovered
               ? 'bg-success-bg text-success-fg'
               : 'bg-warning-bg text-warning-fg'
           )}
         >
-          {gapInfo.isCovered ? (
-            <>
-              <CheckCircle className="w-4 h-4 shrink-0" />
-              <span>
-                <GlossaryTerm term="gap">Gap</GlossaryTerm> dekket med ferie/permisjon
-              </span>
-            </>
-          ) : (
-            <>
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>
-                {formatWorkdays(gapInfo.remainingDays)}
-                {' '}udekket <GlossaryTerm term="gap">gap</GlossaryTerm>
-                {gapInfo.coveredDays > 0 && ` (${formatDays(gapInfo.coveredDays)} dekket)`}
-              </span>
-            </>
+          <div className="flex items-center gap-2">
+            {gapInfo.isCovered ? (
+              <>
+                <CheckCircle className="w-4 h-4 shrink-0" />
+                <span>
+                  <GlossaryTerm term="gap">Gap</GlossaryTerm> dekket med ferie/permisjon
+                </span>
+              </>
+            ) : (
+              <>
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>
+                  <strong className="font-semibold">{formatWorkdays(gapInfo.remainingDays)}</strong>
+                  {' '}udekket <GlossaryTerm term="gap">gap</GlossaryTerm>
+                  {gapInfo.coveredDays > 0 && ` (${formatDays(gapInfo.coveredDays)} dekket)`}
+                </span>
+              </>
+            )}
+          </div>
+          {/* Stripe som viser hvor mye av gapet som er dekket. Teksten over sier det samme. */}
+          {!gapInfo.isCovered && gapInfo.coveredDays > 0 && (
+            <div aria-hidden="true" className="bg-gap-hatch h-1.5 rounded-full overflow-hidden">
+              <div
+                className="h-full rounded-full bg-success-fg transition-[width] duration-300 ease-out"
+                style={{ width: `${(gapInfo.coveredDays / gapInfo.totalDays) * 100}%` }}
+              />
+            </div>
           )}
         </div>
       )}

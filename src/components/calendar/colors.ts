@@ -17,7 +17,7 @@ const SEGMENT_COLORS: Record<Parent, Record<string, string>> = {
     'activity-required': 'bg-mother-base',
     vacation: 'bg-mother-light',
     unpaid: 'bg-unpaid',
-    gap: 'bg-gap',
+    gap: 'bg-gap-hatch',
   },
   father: {
     preBirth: 'bg-father-base',
@@ -28,7 +28,7 @@ const SEGMENT_COLORS: Record<Parent, Record<string, string>> = {
     'activity-required': 'bg-father-base',
     vacation: 'bg-father-light',
     unpaid: 'bg-unpaid',
-    gap: 'bg-gap',
+    gap: 'bg-gap-hatch',
   },
 };
 

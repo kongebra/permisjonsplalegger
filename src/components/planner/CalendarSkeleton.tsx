@@ -2,18 +2,17 @@ export function CalendarSkeleton() {
   return (
     <div className="bg-background flex flex-col animate-fade-in">
       {/* Header skeleton */}
-      <header className="border-b sticky top-0 bg-background z-40">
-        <div className="container mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="h-8 w-20 bg-muted animate-pulse rounded-md" />
-          <div className="h-6 w-24 bg-muted animate-pulse rounded-md" />
+      <header className="sticky top-0 bg-hero z-40">
+        <div className="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+          <div className="h-8 w-48 bg-hero-foreground/10 animate-pulse rounded-md" />
           <div className="flex items-center gap-2">
-            <div className="h-8 w-8 bg-muted animate-pulse rounded-md" />
-            <div className="h-8 w-20 bg-muted animate-pulse rounded-md" />
+            <div className="h-8 w-8 bg-hero-foreground/10 animate-pulse rounded-md" />
+            <div className="h-8 w-20 bg-hero-foreground/10 animate-pulse rounded-md" />
           </div>
         </div>
       </header>
 
-      <main className="flex-1 container mx-auto px-4 py-4">
+      <main className="flex-1 w-full max-w-3xl mx-auto px-4 py-4">
         {/* Tab bar skeleton */}
         <div className="flex gap-2 mb-4">
           <div className="h-9 flex-1 bg-muted animate-pulse rounded-lg" />
