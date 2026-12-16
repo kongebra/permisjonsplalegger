@@ -146,12 +146,7 @@ export function PlannerEconomy() {
 
   return (
     <div className="space-y-4">
-      <QuotaOverview />
-
-      <MonthlyIncomeOverview />
-
-      <CumulativeLiquidityChart />
-
+      {/* Svaret på «80 eller 100 %?» først, detaljene etterpå */}
       {!economyResult ? (
         <section
           aria-labelledby="okonomi-tom"
@@ -186,6 +181,12 @@ export function PlannerEconomy() {
       ) : (
         <EconomyComparison result={economyResult} rights={rights} />
       )}
+
+      <MonthlyIncomeOverview />
+
+      <CumulativeLiquidityChart />
+
+      <QuotaOverview />
     </div>
   );
 }
