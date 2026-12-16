@@ -12,7 +12,8 @@ import { GlossaryTerm } from '@/components/ui/glossary-term';
 import { cn } from '@/lib/utils';
 import { MonthlyIncomeOverview } from './MonthlyIncomeOverview';
 import { CumulativeLiquidityChart } from './CumulativeLiquidityChart';
-import { formatWeeks } from '@/lib/format';
+import { formatCurrency, formatWeeks } from '@/lib/format';
+import { calculateCashBenefit } from '@/lib/calculator/cash-benefit';
 
 function daysToWeeks(days: number) {
   return Math.ceil(days / 7);
@@ -141,7 +142,15 @@ function QuotaOverview() {
 
 export function PlannerEconomy() {
   const economyResult = useEconomyComparison();
-  const { rights } = useWizard();
+  const { rights, dueDate, prematureBirthDate, daycareEnabled, daycareStartDate } = useWizard();
+  // Kontantstøtte er lik for 80 % og 100 %, så den er ikke med i sammenligningen, men nevnes under
+  const cashBenefit = useMemo(
+    () =>
+      daycareEnabled && daycareStartDate
+        ? calculateCashBenefit(prematureBirthDate ?? dueDate, daycareStartDate)
+        : null,
+    [daycareEnabled, daycareStartDate, prematureBirthDate, dueDate],
+  );
   const setShowSettings = usePlannerStore((s) => s.setShowSettings);
 
   return (
@@ -179,7 +188,15 @@ export function PlannerEconomy() {
           </div>
         </section>
       ) : (
-        <EconomyComparison result={economyResult} rights={rights} />
+        <>
+          <EconomyComparison result={economyResult} rights={rights} />
+          {cashBenefit && cashBenefit.total > 0 && (
+            <p className="text-xs text-muted-foreground">
+              I tillegg kan dere få {formatCurrency(cashBenefit.total)} i kontantstøtte før barnehagestart.
+              Den er lik med 80 % og 100 %, og er derfor ikke regnet med i sammenligningen.
+            </p>
+          )}
+        </>
       )}
 
       <MonthlyIncomeOverview />

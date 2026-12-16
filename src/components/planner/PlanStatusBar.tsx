@@ -6,16 +6,20 @@ import { nb } from 'date-fns/locale';
 import { AlertCircle, CheckCircle, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { calculateGapCoverage, type UncoveredRange } from '@/lib/calculator/gap-coverage';
+import { calculateCashBenefit } from '@/lib/calculator/cash-benefit';
 import { GlossaryTerm } from '@/components/ui/glossary-term';
 import { Button } from '@/components/ui/button';
 import type { LeaveResult, CustomPeriod } from '@/lib/types';
-import { formatDateRange, formatDays, formatWeeks, formatWorkdays } from '@/lib/format';
+import { formatCurrency, formatDateRange, formatDays, formatMonthSpan, formatWeeks, formatWorkdays } from '@/lib/format';
+import { KONTANTSTOTTE } from '@/lib/constants';
 
 interface PlanStatusBarProps {
   leaveResult: LeaveResult;
   customPeriods: CustomPeriod[];
   daycareEnabled: boolean;
   daycareDate: Date | null;
+  /** Faktisk fødselsdato hvis barnet er født for tidlig, ellers termindato */
+  birthDate: Date;
   /** Åpner «Ny periode» med ferie i det første udekkede området av gapet */
   onFillGap?: (range: UncoveredRange) => void;
 }
@@ -25,12 +29,20 @@ export function PlanStatusBar({
   customPeriods,
   daycareEnabled,
   daycareDate,
+  birthDate,
   onFillGap,
 }: PlanStatusBarProps) {
   const coverage = useMemo(() => {
     if (!daycareEnabled || !daycareDate) return null;
     return calculateGapCoverage(leaveResult.gap, customPeriods);
   }, [daycareEnabled, daycareDate, leaveResult.gap, customPeriods]);
+
+  // Kontantstøtte for månedene før barnehagestart der barnet er 13–19 måneder
+  const cashBenefit = useMemo(
+    () => (daycareEnabled && daycareDate ? calculateCashBenefit(birthDate, daycareDate) : null),
+    [daycareEnabled, daycareDate, birthDate],
+  );
+  const cashMonths = cashBenefit?.months ?? [];
 
   const firstUncovered = coverage?.uncoveredRanges[0];
   const showGap = coverage !== null && coverage.totalDays > 0;
@@ -98,6 +110,24 @@ export function PlanStatusBar({
             </Button>
           )}
         </div>
+      )}
+
+      {cashBenefit && cashMonths.length > 0 && (
+        <p className="px-1 text-xs text-muted-foreground">
+          <span className="font-medium text-foreground">Kontantstøtte:</span>{' '}
+          {cashMonths.length === 1
+            ? `Dere kan få ${formatCurrency(KONTANTSTOTTE.monthlyAmount)} for ${formatMonthSpan(cashMonths[0].month, cashMonths[0].month)}`
+            : `Dere kan få ${formatCurrency(KONTANTSTOTTE.monthlyAmount)} i måneden for ${formatMonthSpan(cashMonths[0].month, cashMonths[cashMonths.length - 1].month)}, til sammen ${formatCurrency(cashBenefit.total)}`}
+          , mens barnet er hjemme før barnehagestart. Det krever blant annet at begge foreldrene har vært medlem av folketrygden i minst 5 år.{' '}
+          <a
+            href="https://www.nav.no/kontantstotte"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-foreground"
+          >
+            Les om kontantstøtte hos Nav<span className="sr-only"> (åpnes i ny fane)</span>
+          </a>
+        </p>
       )}
 
       {/* Kort sammendrag av planen, også uten barnehage */}

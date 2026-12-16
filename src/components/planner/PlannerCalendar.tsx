@@ -31,7 +31,7 @@ export function PlannerCalendar() {
   const undo = usePlannerStore((s) => s.undo);
 
   // Store state
-  const { dueDate, coverage, rights, daycareStartDate, daycareEnabled } = useWizard();
+  const { dueDate, coverage, rights, daycareStartDate, daycareEnabled, prematureBirthDate } = useWizard();
   const { periods, addPeriod, updatePeriod, deletePeriod, initializeFromLeave } = usePeriods();
   const {
     activeMonth,
@@ -275,6 +275,7 @@ export function PlannerCalendar() {
           customPeriods={periods}
           daycareEnabled={daycareEnabled}
           daycareDate={daycareEnabled ? daycareStartDate ?? null : null}
+          birthDate={prematureBirthDate ?? dueDate}
           onFillGap={handleFillGap}
         />
         <LeaveTimeline

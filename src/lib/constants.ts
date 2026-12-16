@@ -68,6 +68,15 @@ export const FERIEPENGER_NAV_WEEKS = {
 // ikke lovens sats, og brukes ikke i appen.
 export const FERIEPENGER_RATE = 0.102;
 
+// Kontantstøtte for barn uten fulltidsplass i barnehage (docs/nav/kontantstotte.md).
+// Full sats per måned, fra og med måneden barnet fyller 13 måneder til og med måneden det fyller 19, høyst 7 måneder.
+export const KONTANTSTOTTE = {
+  monthlyAmount: 7_500,
+  fromAgeMonths: 13,
+  toAgeMonths: 19,
+  maxMonths: 7,
+} as const;
+
 // Ukedager i en arbeidsuke (NAV bruker 5-dagers uke)
 export const WORK_DAYS_PER_WEEK = 5;
 
