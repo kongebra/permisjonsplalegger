@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { MAX_BASIS } from "@/lib/constants";
+import { COVERAGE_IS_FINAL, MAX_BASIS } from "@/lib/constants";
 import { getTotalLeaveWeeks } from "@/lib/calculator";
 import { formatCurrency } from "@/lib/format";
 import type { Coverage, ParentRights } from "@/lib/types";
@@ -150,6 +150,10 @@ export function CoverageStep({ value, rights, onChange }: CoverageStepProps) {
           </button>
         ))}
       </div>
+
+      <p className="text-sm text-muted-foreground text-center">
+        {COVERAGE_IS_FINAL}
+      </p>
 
       {/* Visual timeline comparison */}
       <div className="rounded-lg border p-3 space-y-3">
