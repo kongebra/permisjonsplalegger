@@ -110,8 +110,13 @@ describe('parseSavedPlan: delvis ugyldig plan reddes ikke helt', () => {
     expect(parsed?.wizard.daycareStartDate).toBeNull();
   });
 
-  test('ugyldig prematur fødselsdato blir null', () => {
-    expect(parseSavedPlan(withWizard({ prematureBirthDate: 'garbage' }))?.wizard.prematureBirthDate).toBeNull();
+  test('ugyldig fødselsdato blir null', () => {
+    expect(parseSavedPlan(withWizard({ birthDate: 'garbage' }))?.wizard.birthDate).toBeNull();
+  });
+
+  test('eldre planer med prematureBirthDate beholder fødselsdatoen', () => {
+    const date = '2026-05-04T00:00:00.000Z';
+    expect(parseSavedPlan(withWizard({ prematureBirthDate: date }))?.wizard.birthDate).toBe(date);
   });
 
   test('ugyldig currentStep utelates', () => {

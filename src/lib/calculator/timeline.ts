@@ -32,6 +32,8 @@ import type { CustomPeriod, GapInfo, Parent, PlannerPeriodType } from '../types'
 export interface TimelineInput {
   periods: CustomPeriod[];
   dueDate: Date;
+  /** Faktisk fødselsdato. Når den er kjent, viser milepælen «Født» i stedet for «Termin». */
+  birthDate?: Date | null;
   /** Gapet før barnehagestart. `null` når barnehage ikke er valgt. */
   gap: GapInfo | null;
   /** Barnehagestart. `null` når barnehage ikke er valgt. */
@@ -73,7 +75,7 @@ export interface TimelineMilestone {
   kind: TimelineMilestoneKind;
   /** Selve dagen (for "Slutt" er det siste permisjonsdag, altså inklusiv) */
   date: Date;
-  /** "Start", "Termin", "Far tar over", "Slutt", "Barnehagestart" */
+  /** "Start", "Termin" (eller "Født"), "Far tar over", "Slutt", "Barnehagestart" */
   label: string;
   ratio: number;
 }
@@ -382,7 +384,11 @@ export function buildTimelineModel(input: TimelineInput): TimelineModel {
   if (leavePeriods.length > 0) {
     pushMilestone('leaveStart', minDate(leavePeriods.map((p) => p.startDate)), 'Start');
   }
-  pushMilestone('due', startOfDay(dueDate), 'Termin');
+  if (input.birthDate && isValid(input.birthDate)) {
+    pushMilestone('due', startOfDay(input.birthDate), 'Født');
+  } else {
+    pushMilestone('due', startOfDay(dueDate), 'Termin');
+  }
   // Far tar over: første dag far er i permisjon og mor ikke er det, etter at mor har hatt permisjon
   const motherHadLeave = leavePeriods.some((p) => p.parent === 'mother');
   const handover = motherHadLeave

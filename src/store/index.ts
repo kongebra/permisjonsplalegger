@@ -18,7 +18,7 @@ import {
   type PersistenceSlice,
 } from './slices/persistenceSlice';
 import type { SavedPlan, Coverage, ParentRights, ParentEconomy } from '@/lib/types';
-import { calculateLeave, getPrematureWeeks } from '@/lib/calculator';
+import { calculateLeave, getBirthTiming } from '@/lib/calculator';
 import { reinitializePreservingUserPeriods } from '@/lib/planner/initialize-periods';
 
 // Combined store type
@@ -41,6 +41,8 @@ export type PlannerStore = WizardSlice &
       daycareEnabled: boolean;
       motherEconomy: ParentEconomy;
       fatherEconomy: ParentEconomy;
+      /** Faktisk fødselsdato, null før fødsel */
+      birthDate: Date | null;
     }) => void;
   };
 
@@ -69,7 +71,7 @@ export const usePlannerStore = create<PlannerStore>()(
           sharedWeeksToMother: state.sharedWeeksToMother,
           daycareStartDate: state.daycareStartDate?.toISOString() ?? null,
           daycareEnabled: state.daycareEnabled,
-          prematureBirthDate: state.prematureBirthDate?.toISOString() ?? null,
+          birthDate: state.birthDate?.toISOString() ?? null,
         },
         jobSettings: {
           mother: state.motherJobSettings,
@@ -99,10 +101,10 @@ export const usePlannerStore = create<PlannerStore>()(
       state.setCoverage(plan.wizard.coverage);
       state.setSharedWeeksToMother(plan.wizard.sharedWeeksToMother);
 
-      // Restore premature birth date BEFORE daycare settings — setPrematureBirthDate has a side
+      // Restore birth date BEFORE daycare settings — setBirthDate has a side
       // effect that recalculates daycareStartDate, so we must restore the saved daycare date last.
-      state.setPrematureBirthDate(
-        plan.wizard.prematureBirthDate ? new Date(plan.wizard.prematureBirthDate) : null
+      state.setBirthDate(
+        plan.wizard.birthDate ? new Date(plan.wizard.birthDate) : null
       );
 
       // Restore saved daycare settings — this overwrites any auto-recalculation from above
@@ -143,6 +145,8 @@ export const usePlannerStore = create<PlannerStore>()(
 
       // Update wizard state
       state.setDueDate(settings.dueDate);
+      // Før barnehageinnstillingene: setBirthDate setter barnehagestart på nytt
+      state.setBirthDate(settings.birthDate);
       state.setRights(settings.rights);
       state.setCoverage(settings.coverage);
       state.setSharedWeeksToMother(settings.sharedWeeksToMother);
@@ -161,9 +165,9 @@ export const usePlannerStore = create<PlannerStore>()(
           ? settings.daycareStartDate
           : new Date(settings.dueDate.getFullYear() + 3, 7, 1);
 
-      // Compute premature weeks from current state (not part of settings)
-      const { prematureBirthDate } = usePlannerStore.getState();
-      const prematureWeeks = getPrematureWeeks(settings.dueDate, settings.coverage, prematureBirthDate);
+      // Fødselsdatoen ligger i storen og endres med setBirthDate før denne kalles
+      const { birthDate } = usePlannerStore.getState();
+      const { prematureWeeks, shiftDays } = getBirthTiming(settings.dueDate, settings.coverage, birthDate);
 
       const newLeaveResult = calculateLeave(
         settings.dueDate,
@@ -174,6 +178,7 @@ export const usePlannerStore = create<PlannerStore>()(
         effectiveDaycareDate,
         [],
         prematureWeeks,
+        shiftDays,
       );
 
       // Reinitialize: replace wizard periods, keep user periods

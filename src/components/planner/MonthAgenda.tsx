@@ -15,6 +15,8 @@ interface MonthAgendaProps {
   /** Områder i gapet uten dekning (tom liste når barnehage ikke er valgt) */
   uncoveredRanges: UncoveredRange[];
   dueDate: Date;
+  /** Faktisk fødselsdato. Vises som «Født» i stedet for termin. */
+  birthDate?: Date | null;
   daycareStart?: Date;
   onEditPeriod: (periodId: string) => void;
 }
@@ -28,7 +30,7 @@ const TYPE_LABELS: Record<CustomPeriod['type'], string> = {
 
 // Periodene fra veiviseren har en mer presis betydning enn bare «Permisjon»
 const SEGMENT_LABELS: Record<string, string> = {
-  preBirth: 'Permisjon før termin',
+  preBirth: 'Permisjon før fødsel',
   mandatory: 'Obligatorisk etter fødsel',
   quota: 'Kvote',
   shared: 'Fellesperiode',
@@ -56,9 +58,11 @@ export function MonthAgenda({
   periods,
   uncoveredRanges,
   dueDate,
+  birthDate = null,
   daycareStart,
   onEditPeriod,
 }: MonthAgendaProps) {
+  const birthMarker = birthDate ?? dueDate;
   const monthStart = startOfMonth(month);
   const monthEnd = addDays(endOfMonth(month), 1); // eksklusiv
 
@@ -66,7 +70,7 @@ export function MonthAgenda({
     .filter((p) => p.startDate < monthEnd && p.endDate > monthStart)
     .sort((a, b) => a.startDate.getTime() - b.startDate.getTime() || a.parent.localeCompare(b.parent));
   const monthGaps = uncoveredRanges.filter((r) => r.start < monthEnd && r.end > monthStart);
-  const showDueDate = isSameMonth(dueDate, month);
+  const showDueDate = isSameMonth(birthMarker, month);
   const showDaycare = daycareStart ? isSameMonth(daycareStart, month) : false;
 
   const isEmpty = monthPeriods.length === 0 && monthGaps.length === 0 && !showDueDate && !showDaycare;
@@ -86,8 +90,8 @@ export function MonthAgenda({
           {showDueDate && (
             <li className="flex items-center gap-3 px-3 py-2.5 text-sm">
               <span aria-hidden="true" className="size-3 shrink-0 rounded-full ring-2 ring-inset ring-duedate" />
-              <span className="font-medium">Termin</span>
-              <span className="ml-auto text-muted-foreground">{format(dueDate, 'd. MMMM', { locale: nb })}</span>
+              <span className="font-medium">{birthDate ? 'Født' : 'Termin'}</span>
+              <span className="ml-auto text-muted-foreground">{format(birthMarker, 'd. MMMM', { locale: nb })}</span>
             </li>
           )}
 

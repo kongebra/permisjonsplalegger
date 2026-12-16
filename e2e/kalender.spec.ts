@@ -55,6 +55,26 @@ test.describe('Kalender', () => {
     );
   });
 
+  test('Barnet kom to uker før termin: permisjonen slutter tidligere og gapet blir større', async ({ page }) => {
+    await completeWizard(page, { rights: 'both' });
+    const calendar = page.getByRole('tabpanel', { name: 'Kalender' });
+    await expect(calendar.getByText(/Planen regner fra termin/)).toBeVisible();
+    await expect(calendar.getByRole('status')).toContainText(/3\. mai/);
+
+    await page.getByRole('button', { name: /innstillinger/i }).click();
+    await page.getByRole('button', { name: /fødselsdato/i }).click();
+    await page.getByRole('switch', { name: 'Barnet er født' }).click();
+    await page.getByRole('grid', { name: 'juni 2026' }).getByRole('button', { name: /\b1\. juni 2026/ }).click();
+    await page.getByRole('button', { name: 'Oppdater plan' }).click();
+    await page.getByRole('dialog', { name: 'Oppdatere plan?' }).getByRole('button', { name: 'Oppdater' }).click();
+
+    await expect(calendar.getByText(/Barnet kom 2 uker før termin/)).toContainText(
+      '2 uker av permisjonen før fødsel faller bort, og permisjonen slutter 2 uker tidligere.',
+    );
+    // Far er ferdig 2 uker tidligere, så det udekkede gapet starter 19. april i stedet for 3. mai
+    await expect(calendar.getByRole('status')).toContainText(/19\. apr/);
+  });
+
   test('Huskelista viser søknadsfrister ut fra planen', async ({ page }) => {
     await completeWizard(page, { rights: 'both' });
     const checklist = page.getByRole('region', { name: 'Huskeliste' });

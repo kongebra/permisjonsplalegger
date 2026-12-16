@@ -138,9 +138,12 @@ export function parseSavedPlan(raw: unknown): SavedPlan | null {
       sharedWeeksToMother: wizard.sharedWeeksToMother,
       daycareStartDate: isValidDateString(wizard.daycareStartDate) ? wizard.daycareStartDate : null,
       daycareEnabled: wizard.daycareEnabled === true,
-      prematureBirthDate: isValidDateString(wizard.prematureBirthDate)
-        ? wizard.prematureBirthDate
-        : null,
+      // Eldre planer lagret fødselsdatoen som prematureBirthDate
+      birthDate: isValidDateString(wizard.birthDate)
+        ? wizard.birthDate
+        : isValidDateString(wizard.prematureBirthDate)
+          ? wizard.prematureBirthDate
+          : null,
     },
     jobSettings: {
       mother: parseJobSettings(jobSettings.mother),

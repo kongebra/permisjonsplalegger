@@ -28,6 +28,7 @@ export interface CalculatorInput {
   fatherEconomy?: ParentEconomy;
   vacationWeeks: VacationWeek[];
   prematureWeeks?: number; // Uker barnet ble født for tidlig (0 = ikke prematur)
+  birthShiftDays?: number; // Dager fra termin til fødsel, se birth-timing.ts (0 = termin)
 }
 
 export interface VacationWeek {
@@ -104,6 +105,7 @@ export interface EconomyComparisonInput {
   sharedWeeksToMother: number;
   daycareStartDate: Date;
   prematureWeeks?: number;
+  birthShiftDays?: number;
   motherEconomy: ParentEconomy;
   fatherEconomy?: ParentEconomy;
 }
@@ -209,7 +211,7 @@ export interface SavedPlan {
     sharedWeeksToMother: number;
     daycareStartDate: string | null;
     daycareEnabled: boolean;
-    prematureBirthDate?: string | null; // ISO string or null
+    birthDate?: string | null; // Faktisk fødselsdato (ISO), null før fødsel
   };
   jobSettings: {
     mother: JobSettings | null;

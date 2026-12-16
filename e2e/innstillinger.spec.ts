@@ -84,9 +84,29 @@ test.describe('Wizard: datovelgere åpner på valgt måned', () => {
 
     await expect(page.getByRole('heading', { name: /når er termin/i })).toBeVisible();
     await expect(page.getByRole('grid', { name: 'mars 2027' })).toBeVisible();
+  });
 
-    // Prematur fødselsdato starter 8 uker før termin (4. januar 2027)
-    await page.getByRole('switch', { name: /født prematurt/i }).click();
-    await expect(page.getByRole('grid', { name: 'januar 2027' })).toBeVisible();
+  test('Termin som har passert: veiviseren spør om barnet er født og forklarer hva datoen gjør', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2027-03-10T10:00:00'));
+    await seedPlan(page, {
+      wizard: {
+        currentStep: 1,
+        wizardCompleted: false,
+        dueDate: '2027-03-01T00:00:00.000Z',
+      },
+    });
+    await page.goto('/planlegger');
+    await page.getByRole('button', { name: /fortsett planen/i }).click();
+
+    await expect(page.getByRole('heading', { name: /når er termin/i })).toBeVisible();
+    await expect(page.getByText(/Terminen har passert/)).toBeVisible();
+
+    // Fødselsdatoen starter på termin og kan flyttes
+    await page.getByRole('switch', { name: 'Barnet er født' }).click();
+    const birthCalendar = page.getByRole('grid', { name: 'mars 2027' }).last();
+    await birthCalendar.getByRole('button', { name: /\b3\. mars 2027/ }).click();
+    await expect(
+      page.getByText('Barnet kom 2 dager etter termin. Permisjonen slutter samme dag som planlagt, men fellesperioden blir 2 dager kortere.'),
+    ).toBeVisible();
   });
 });

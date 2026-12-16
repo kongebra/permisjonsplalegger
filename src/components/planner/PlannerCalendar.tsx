@@ -15,6 +15,7 @@ import { LeaveTimeline } from './timeline/LeaveTimeline';
 import { MiniMonthStrip } from './MiniMonthStrip';
 import { MonthAgenda } from './MonthAgenda';
 import { PlanChecklist } from './PlanChecklist';
+import { BirthNote } from './BirthNote';
 import { PlanFeedback } from './PlanFeedback';
 import posthog from 'posthog-js';
 import { trackEvent } from '@/lib/analytics';
@@ -30,9 +31,10 @@ export function PlannerCalendar() {
   // Melding etter en endring: hva som skjedde, og om det kan angres
   const [feedback, setFeedback] = useState<{ message: string; canUndo: boolean } | null>(null);
   const undo = usePlannerStore((s) => s.undo);
+  const setShowSettings = usePlannerStore((s) => s.setShowSettings);
 
   // Store state
-  const { dueDate, coverage, rights, daycareStartDate, daycareEnabled, prematureBirthDate } = useWizard();
+  const { dueDate, coverage, rights, daycareStartDate, daycareEnabled, birthDate } = useWizard();
   const { periods, addPeriod, updatePeriod, deletePeriod, initializeFromLeave } = usePeriods();
   const {
     activeMonth,
@@ -276,12 +278,20 @@ export function PlannerCalendar() {
           customPeriods={periods}
           daycareEnabled={daycareEnabled}
           daycareDate={daycareEnabled ? daycareStartDate ?? null : null}
-          birthDate={prematureBirthDate ?? dueDate}
+          birthDate={birthDate ?? dueDate}
           onFillGap={handleFillGap}
+        />
+        <BirthNote
+          dueDate={dueDate}
+          birthDate={birthDate}
+          coverage={coverage}
+          daycareEnabled={daycareEnabled}
+          onEditBirthDate={() => setShowSettings(true)}
         />
         <LeaveTimeline
           periods={periods}
           dueDate={dueDate}
+          birthDate={birthDate}
           rights={rights}
           gap={leaveResult.gap}
           daycareDate={daycareEnabled ? daycareStartDate ?? null : null}
@@ -408,6 +418,7 @@ export function PlannerCalendar() {
           periods={periods}
           uncoveredRanges={gapCoverage?.uncoveredRanges ?? []}
           dueDate={dueDate}
+          birthDate={birthDate}
           daycareStart={daycareEnabled ? daycareStartDate ?? undefined : undefined}
           onEditPeriod={handlePeriodSelect}
         />
@@ -416,7 +427,7 @@ export function PlannerCalendar() {
           periods={periods}
           rights={rights}
           dueDate={dueDate}
-          birthDate={prematureBirthDate}
+          birthDate={birthDate}
           daycareStart={daycareEnabled ? daycareStartDate ?? null : null}
         />
 

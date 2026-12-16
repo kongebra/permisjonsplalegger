@@ -32,6 +32,8 @@ interface LeaveTimelineProps {
   /** Alle periodene i planen, også de som er avledet fra veiviseren */
   periods: CustomPeriod[];
   dueDate: Date;
+  /** Faktisk fødselsdato, null før fødsel */
+  birthDate?: Date | null;
   rights: ParentRights;
   /** Gapet før barnehagestart. `null` når barnehage ikke er valgt. */
   gap: GapInfo | null;
@@ -276,6 +278,7 @@ function MonthSummary({
 export function LeaveTimeline({
   periods,
   dueDate,
+  birthDate = null,
   rights,
   gap: leaveGap,
   daycareDate,
@@ -288,10 +291,11 @@ export function LeaveTimeline({
       buildTimelineModel({
         periods,
         dueDate,
+        birthDate,
         gap: daycareDate ? leaveGap : null,
         daycareStart: daycareDate,
       }),
-    [periods, dueDate, daycareDate, leaveGap],
+    [periods, dueDate, birthDate, daycareDate, leaveGap],
   );
   // Uten måneder er det ingenting å vise (skal ikke skje, men tidslinjen skal aldri krasje kalenderen)
   if (model.months.length === 0) return null;

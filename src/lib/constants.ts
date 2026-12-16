@@ -94,6 +94,9 @@ export const DEADLINES = {
   ],
 } as const;
 
+// Fødsel før svangerskapsuke 33, altså mer enn 7 uker før termin, gir utvidet periode (ftrl. § 14-10 a)
+export const PREMATURE_WEEKS_BEFORE_DUE_DATE = 7;
+
 // Ukedager i en arbeidsuke (NAV bruker 5-dagers uke)
 export const WORK_DAYS_PER_WEEK = 5;
 

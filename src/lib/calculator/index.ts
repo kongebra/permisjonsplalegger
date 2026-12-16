@@ -57,6 +57,7 @@ export function calculate(input: CalculatorInput): CalculatorResult {
     fatherEconomy,
     vacationWeeks,
     prematureWeeks = 0,
+    birthShiftDays = 0,
   } = input;
 
   // Beregn permisjonsfordeling
@@ -69,6 +70,7 @@ export function calculate(input: CalculatorInput): CalculatorResult {
     daycareStartDate,
     vacationWeeks,
     prematureWeeks,
+    birthShiftDays,
   );
 
   // Hvis økonomi-data er tilgjengelig for rettighetene, beregn sammenligning
@@ -81,6 +83,7 @@ export function calculate(input: CalculatorInput): CalculatorResult {
       sharedWeeksToMother,
       daycareStartDate,
       prematureWeeks,
+      birthShiftDays,
       motherEconomy: motherEconomy ?? NO_ECONOMY,
       fatherEconomy,
     });
@@ -99,6 +102,8 @@ export {
   countWorkdaysInRange,
 } from './dates';
 export { convertSharedWeeksToMother, getPrematureWeeks } from './leave-inputs';
+export { getBirthTiming, getEffectiveBirthDate } from './birth-timing';
+export type { BirthTiming, BirthTimingKind } from './birth-timing';
 export * from '../types';
 export * from '../constants';
 export * from '../holidays';

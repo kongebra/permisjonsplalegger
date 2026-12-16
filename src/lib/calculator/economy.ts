@@ -442,13 +442,13 @@ function buildScenarioLeaves(input: EconomyComparisonInput): {
   sharedWeeksToMother80: number;
   sharedWeeksToMother100: number;
 } {
-  const { dueDate, coverage, rights, sharedWeeksToMother, daycareStartDate, prematureWeeks = 0 } = input;
+  const { dueDate, coverage, rights, sharedWeeksToMother, daycareStartDate, prematureWeeks = 0, birthShiftDays = 0 } = input;
   const sharedWeeksToMother80 = convertSharedWeeksToMother(sharedWeeksToMother, coverage, 80);
   const sharedWeeksToMother100 = convertSharedWeeksToMother(sharedWeeksToMother, coverage, 100);
 
   return {
-    leave80: calculateLeave(dueDate, 80, rights, sharedWeeksToMother80, 0, daycareStartDate, [], prematureWeeks),
-    leave100: calculateLeave(dueDate, 100, rights, sharedWeeksToMother100, 0, daycareStartDate, [], prematureWeeks),
+    leave80: calculateLeave(dueDate, 80, rights, sharedWeeksToMother80, 0, daycareStartDate, [], prematureWeeks, birthShiftDays),
+    leave100: calculateLeave(dueDate, 100, rights, sharedWeeksToMother100, 0, daycareStartDate, [], prematureWeeks, birthShiftDays),
     sharedWeeksToMother80,
     sharedWeeksToMother100,
   };

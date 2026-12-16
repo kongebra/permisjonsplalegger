@@ -142,14 +142,14 @@ function QuotaOverview() {
 
 export function PlannerEconomy() {
   const economyResult = useEconomyComparison();
-  const { rights, dueDate, prematureBirthDate, daycareEnabled, daycareStartDate } = useWizard();
+  const { rights, dueDate, birthDate, daycareEnabled, daycareStartDate } = useWizard();
   // Kontantstøtte er lik for 80 % og 100 %, så den er ikke med i sammenligningen, men nevnes under
   const cashBenefit = useMemo(
     () =>
       daycareEnabled && daycareStartDate
-        ? calculateCashBenefit(prematureBirthDate ?? dueDate, daycareStartDate)
+        ? calculateCashBenefit(birthDate ?? dueDate, daycareStartDate)
         : null,
-    [daycareEnabled, daycareStartDate, prematureBirthDate, dueDate],
+    [daycareEnabled, daycareStartDate, birthDate, dueDate],
   );
   const setShowSettings = usePlannerStore((s) => s.setShowSettings);
 
