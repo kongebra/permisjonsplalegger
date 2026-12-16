@@ -147,6 +147,22 @@ describe('buildTimelineModel', () => {
   });
 });
 
+describe('ugyldige datoer', () => {
+  test('ugyldig barnehagedato, termin og periode gir likevel måneder å vise', () => {
+    const invalid = new Date('garbage');
+    const { leave, periods } = plan();
+    const model = buildTimelineModel({
+      periods: [{ ...periods[0], startDate: invalid }, ...periods.slice(1)],
+      dueDate: invalid,
+      gap: { ...leave.gap, start: invalid },
+      daycareStart: invalid,
+    });
+    expect(model.months.length).toBeGreaterThan(0);
+    expect(model.months.every((m) => /^\d{4}-\d{2}$/.test(m.key))).toBe(true);
+    expect(model.gap).toBeNull();
+  });
+});
+
 describe('dateToRatio og monthAtRatio', () => {
   const { model } = plan();
 

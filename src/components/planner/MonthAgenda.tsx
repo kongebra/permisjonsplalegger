@@ -2,7 +2,7 @@
 
 import { endOfMonth, format, isSameMonth, startOfMonth, addDays } from 'date-fns';
 import { nb } from 'date-fns/locale';
-import { ChevronRight, Lock, Plus } from 'lucide-react';
+import { ChevronRight, Lock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getPeriodColor } from '@/components/calendar/colors';
 import { formatDateRange, pluralize } from '@/lib/format';
@@ -17,7 +17,6 @@ interface MonthAgendaProps {
   dueDate: Date;
   daycareStart?: Date;
   onEditPeriod: (periodId: string) => void;
-  onFillGap: (range: UncoveredRange) => void;
 }
 
 const TYPE_LABELS: Record<CustomPeriod['type'], string> = {
@@ -59,7 +58,6 @@ export function MonthAgenda({
   dueDate,
   daycareStart,
   onEditPeriod,
-  onFillGap,
 }: MonthAgendaProps) {
   const monthStart = startOfMonth(month);
   const monthEnd = addDays(endOfMonth(month), 1); // eksklusiv
@@ -147,7 +145,7 @@ export function MonthAgenda({
           })}
 
           {monthGaps.map((gap) => (
-            <li key={gap.start.getTime()} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 text-sm">
+            <li key={gap.start.getTime()} className="flex items-center gap-3 px-3 py-2.5 text-sm">
               <span aria-hidden="true" className="size-3 shrink-0 rounded-sm bg-gap-hatch" />
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">Gap uten dekning</span>
@@ -155,14 +153,6 @@ export function MonthAgenda({
                   {formatDateRange(gap.start, gap.end)} · {pluralize(gap.workDays, 'hverdag', 'hverdager')} uten dekning
                 </span>
               </span>
-              <button
-                type="button"
-                onClick={() => onFillGap(gap)}
-                className="inline-flex min-h-9 items-center gap-1 rounded-md border px-2.5 text-xs font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                <Plus aria-hidden="true" className="size-3.5" />
-                Fyll med ferie
-              </button>
             </li>
           ))}
 

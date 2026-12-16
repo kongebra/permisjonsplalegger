@@ -408,7 +408,6 @@ export function PlannerCalendar() {
           dueDate={dueDate}
           daycareStart={daycareEnabled ? daycareStartDate ?? undefined : undefined}
           onEditPeriod={handlePeriodSelect}
-          onFillGap={handleFillGap}
         />
 
         {/* Aktivitetskrav-informasjon: kun synlig ved far-only */}

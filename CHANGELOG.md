@@ -2,6 +2,19 @@
 
 <!-- Generert av `bun run changelog` (scripts/changelog.ts). Ikke rediger for hånd. -->
 
+## 2026-12-16
+
+### Nytt
+
+- Tydelig at dekningsgraden gjelder begge foreldrene og ikke kan endres
+- Økonomifanen viser svaret på 80 eller 100 % først
+
+### Rettet
+
+- Planen lagres alltid automatisk, uten egen Lagre-knapp
+- Knappen for å fylle gapet står bare i gap-varselet
+- Tidslinjen tåler ugyldige datoer fra en ødelagt lagret plan
+
 ## 2026-12-15
 
 ### Nytt

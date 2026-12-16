@@ -8,6 +8,11 @@ export const G = 136_549; // Grunnbeløpet per 1. mai 2026
 // Maks beregningsgrunnlag for NAV (6G)
 export const MAX_BASIS = 6 * G;
 
+// NAV: valget av dekningsgrad i mors søknad gjelder også far/medmor og kan ikke gjøres om.
+// Kilde: https://www.nav.no/foreldrepenger (se docs/nav/foreldrepenger.md)
+export const COVERAGE_IS_FINAL =
+  'Dekningsgraden gjelder for begge foreldrene, og den kan ikke endres etter at dere har søkt NAV.';
+
 // Dekningsgrad som andel av lønn
 export const COVERAGE_RATE = {
   100: 1.0,

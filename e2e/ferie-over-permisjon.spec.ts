@@ -51,8 +51,7 @@ test('Ferie i egen permisjon gir foreldrepenger og feriepenger, uansett rekkefø
     .analyze();
   expect(economyResults.violations).toEqual([]);
 
-  // Lagre, legg ferien først i lista og last planen på nytt
-  await page.getByRole('button', { name: 'Lagre' }).click();
+  // Planen lagres automatisk. Vent på det, legg ferien først i lista og last planen på nytt
   await expect
     .poll(() => page.evaluate((key) => localStorage.getItem(key) ?? '', STORAGE_KEY))
     .toContain('"ferie"');

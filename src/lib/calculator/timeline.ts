@@ -15,6 +15,7 @@ import {
   differenceInCalendarDays,
   format,
   isSameYear,
+  isValid,
   isWeekend,
   max as maxDate,
   min as minDate,
@@ -242,13 +243,16 @@ function phaseTitle(active: CustomPeriod[]): { title: string; parents: Parent[] 
 }
 
 export function buildTimelineModel(input: TimelineInput): TimelineModel {
-  const { dueDate, daycareStart } = input;
+  // Ugyldige datoer (f.eks. fra en ødelagt lagret plan) skal ikke gi en tom tidslinje
+  const dueDate = isValid(input.dueDate) ? input.dueDate : startOfDay(new Date());
+  const daycareStart = input.daycareStart && isValid(input.daycareStart) ? input.daycareStart : null;
   // Gapet kan komme med klokkeslett (f.eks. fra lagret plan); regn i hele dager
-  const gap = input.gap
-    ? { ...input.gap, start: startOfDay(input.gap.start), end: startOfDay(input.gap.end) }
-    : null;
+  const gap =
+    input.gap && isValid(input.gap.start) && isValid(input.gap.end)
+      ? { ...input.gap, start: startOfDay(input.gap.start), end: startOfDay(input.gap.end) }
+      : null;
   const periods = input.periods
-    .filter((p) => p.endDate > p.startDate)
+    .filter((p) => isValid(p.startDate) && isValid(p.endDate) && p.endDate > p.startDate)
     .map((p) => ({ ...p, startDate: startOfDay(p.startDate), endDate: startOfDay(p.endDate) }));
 
   // Tidsrommet: fra måneden planen starter til og med måneden barnehagen starter

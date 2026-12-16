@@ -156,6 +156,5 @@ export function parseSavedPlan(raw: unknown): SavedPlan | null {
           return period ? [period] : [];
         })
       : [],
-    autoSaveEnabled: raw.autoSaveEnabled === true,
   };
 }

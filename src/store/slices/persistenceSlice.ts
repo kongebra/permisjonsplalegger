@@ -10,12 +10,10 @@ export const STORAGE_KEY = 'permisjonsplan-v1';
 
 export interface PersistenceSlice {
   hasSavedPlan: boolean;
-  autoSaveEnabled: boolean;
   lastSavedAt: Date | null;
 
   // Actions
   checkForSavedPlan: () => boolean;
-  setAutoSaveEnabled: (enabled: boolean) => void;
   markAsSaved: () => void;
   clearSavedPlan: () => void;
 }
@@ -59,7 +57,6 @@ export const createPersistenceSlice: StateCreator<
   PersistenceSlice
 > = (set) => ({
   hasSavedPlan: false,
-  autoSaveEnabled: false,
   lastSavedAt: null,
 
   checkForSavedPlan: () => {
@@ -71,15 +68,13 @@ export const createPersistenceSlice: StateCreator<
     return hasSaved;
   },
 
-  setAutoSaveEnabled: (enabled) => set({ autoSaveEnabled: enabled }),
-
   markAsSaved: () => set({ lastSavedAt: new Date(), hasSavedPlan: true }),
 
   clearSavedPlan: () => {
     if (typeof window !== 'undefined') {
       try { localStorage.removeItem(STORAGE_KEY); } catch { /* private browsing */ }
     }
-    set({ hasSavedPlan: false, autoSaveEnabled: false, lastSavedAt: null });
+    set({ hasSavedPlan: false, lastSavedAt: null });
   },
 });
 

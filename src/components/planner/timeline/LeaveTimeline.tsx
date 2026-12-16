@@ -293,6 +293,8 @@ export function LeaveTimeline({
       }),
     [periods, dueDate, daycareDate, leaveGap],
   );
+  // Uten måneder er det ingenting å vise (skal ikke skje, men tidslinjen skal aldri krasje kalenderen)
+  if (model.months.length === 0) return null;
   const key = monthKey(activeMonth);
   const index = model.months.findIndex((month) => month.key === key);
   const lanes: Parent[] = rights === 'both' ? ['mother', 'father'] : [rights === 'mother-only' ? 'mother' : 'father'];
