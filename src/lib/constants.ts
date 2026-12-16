@@ -77,6 +77,23 @@ export const KONTANTSTOTTE = {
   maxMonths: 7,
 } as const;
 
+// Frister rundt søknad og varsel (docs/nav/frister.md)
+export const DEADLINES = {
+  /** NAV anbefaler å søke 4–6 uker før perioden starter */
+  applyEarliestWeeksBefore: 6,
+  applyLatestWeeksBefore: 4,
+  /** Mor kan tidligst søke i svangerskapsuke 22, altså 18 uker før termin (uke 40) */
+  motherEarliestApplyWeeksBeforeDue: 18,
+  /** Foreldrepengene må tas ut før barnet fyller 3 år */
+  useLeaveBeforeAgeYears: 3,
+  /** Arbeidsmiljøloven § 12-7: varsel i forveien etter hvor langt fraværet er */
+  employerNotice: [
+    { absenceOverDays: 365, noticeWeeks: 12 }, // utover ett år
+    { absenceOverDays: 12 * 7, noticeWeeks: 4 }, // utover tolv uker
+    { absenceOverDays: 2 * 7, noticeWeeks: 1 }, // utover to uker
+  ],
+} as const;
+
 // Ukedager i en arbeidsuke (NAV bruker 5-dagers uke)
 export const WORK_DAYS_PER_WEEK = 5;
 

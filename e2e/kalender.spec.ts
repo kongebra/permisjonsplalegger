@@ -55,6 +55,18 @@ test.describe('Kalender', () => {
     );
   });
 
+  test('Huskelista viser søknadsfrister ut fra planen', async ({ page }) => {
+    await completeWizard(page, { rights: 'both' });
+    const checklist = page.getByRole('region', { name: 'Huskeliste' });
+    const items = checklist.getByRole('listitem');
+    const item = (title: string) => items.filter({ has: page.getByText(title, { exact: true }) });
+    // Mors første permisjonsdag er 25. mai 2026: søk 6–4 uker før
+    await expect(item('Mor søker om foreldrepenger')).toContainText('13.–27. april 2026');
+    await expect(item('Mor sier fra til arbeidsgiveren')).toContainText('Senest 27. april 2026');
+    await expect(item('Foreldrepengene må være tatt ut')).toContainText('15. juni 2029');
+    await expect(items.last()).toContainText('Søk om barnehageplass');
+  });
+
   test('Listen over måneden viser gapet, og ferien som fyller det kan åpnes derfra', async ({ page }) => {
     await completeWizard(page, { rights: 'both' });
     const calendar = page.getByRole('tabpanel', { name: 'Kalender' });

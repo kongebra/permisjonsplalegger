@@ -14,6 +14,7 @@ import { PlanStatusBar } from './PlanStatusBar';
 import { LeaveTimeline } from './timeline/LeaveTimeline';
 import { MiniMonthStrip } from './MiniMonthStrip';
 import { MonthAgenda } from './MonthAgenda';
+import { PlanChecklist } from './PlanChecklist';
 import { PlanFeedback } from './PlanFeedback';
 import posthog from 'posthog-js';
 import { trackEvent } from '@/lib/analytics';
@@ -409,6 +410,14 @@ export function PlannerCalendar() {
           dueDate={dueDate}
           daycareStart={daycareEnabled ? daycareStartDate ?? undefined : undefined}
           onEditPeriod={handlePeriodSelect}
+        />
+
+        <PlanChecklist
+          periods={periods}
+          rights={rights}
+          dueDate={dueDate}
+          birthDate={prematureBirthDate}
+          daycareStart={daycareEnabled ? daycareStartDate ?? null : null}
         />
 
         {/* Aktivitetskrav-informasjon: kun synlig ved far-only */}
