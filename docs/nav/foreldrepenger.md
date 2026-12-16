@@ -242,3 +242,42 @@ De **første 6 ukene** etter fødselen kan ikke kombineres med arbeid eller feri
 | **Sykdom under permisjon** | Kan få sykepenger i stedet, eller den andre forelderen overtar |
 | **Ferie** | Kan ha opphold eller ta ut ferie mens utbetaling fortsetter |
 | **Utenlandsreise** | Foreldrepenger utbetales normalt hvis øvrige vilkår oppfylles |
+
+---
+
+## Fødsel før eller etter termin
+
+Kilde: Navs rundskriv til folketrygdloven kapittel 14, kommentarene til §§ 14-9, 14-10 og 14-10 a (https://lovdata.no/nav/rundskriv/r14-00), og folketrygdloven § 14-10 a (https://lovdata.no/lov/1997-02-28-19/%C2%A714-10).
+Lest 16. desember 2026.
+
+**Født etter termin** (rundskrivet til § 14-9 første ledd):
+
+> «Hvis fødselen skjer etter termin, er stønadsperioden fremdeles 230 dager etter termin ved full sats eller 291 dager etter termin ved redusert sats. Perioden foreldrene kan fordele mellom seg blir i slike tilfeller kortere. Hvis fødselen eksempelvis skjer tre dager etter termin, blir perioden som kan fordeles mellom foreldrene tre dager kortere.»
+
+**Perioden før fødsel** (rundskrivet til § 14-9 første ledd):
+
+> «Minimum 15 stønadsdager må etter § 14-10 første ledd andre punktum tas ut før fødsel. I praksis betyr dette 15 dager før termin. Denne perioden er forbeholdt mor og kan ikke overføres til far eller tas ut etter fødselen»
+
+**Født mer enn tre uker før termin** (rundskrivet til § 14-10 første ledd):
+
+> «Det er termindato som brukes for å fastsette når stønadsperioden starter. Hvis fødselen skjer tidligere enn tre uker før termin, begynner stønadsperioden med uttak av mødrekvote fra fødselsdatoen. De tre ukene som må tas ut før fødsel, faller i slike tilfeller bort.»
+
+**Født før svangerskapsuke 33** (folketrygdloven § 14-10 a):
+
+> «Ved fødsel før svangerskapsuke 33 forlenges stønadsperioden tilsvarende antallet dager fra fødselsdatoen til og med dagen før termindatoen.»
+
+**Barnehage og kontantstøtte** følger den faktiske fødselsdatoen, ikke termin (se `barnehagerett.md` og `kontantstotte.md`).
+
+### Slik bruker kalkulatoren dette
+
+Beregningen ligger i `src/lib/calculator/birth-timing.ts` og `buildLeaveSegments` i `dates.ts`.
+
+- **Ikke født ennå:** alt regnes fra termin. Kalenderen sier at permisjonen slutter like mye tidligere hvis barnet kommer før termin.
+- **Født etter termin:** mor har permisjon fra 3 uker før termin til fødselen. Alt etter fødselen regnes fra fødselen, og dagene mellom termin og fødsel trekkes fra fellesperioden, så permisjonen slutter samme dag som ved fødsel på termin.
+  Rundskrivet sier ikke hvem sin del av fellesperioden som blir kortere, siden foreldrene fordeler den selv. Vi trekker fra mors fellesuker først og deretter fra fars, fordi det er mor som tar ut dagene.
+- **Født før termin, men i uke 33 eller senere:** dagene mor ikke rakk å ta før fødselen, faller bort, og alt etter fødselen regnes fra fødselen. Permisjonen slutter derfor like mye tidligere som barnet kom tidlig.
+  For fødsel mindre enn tre uker før termin er dette vår lesing av at de 15 dagene ikke kan «tas ut etter fødselen» og at stønadsperioden etter fødselen er 46 uker (§ 14-9).
+- **Født før uke 33:** permisjonen forlenges i hele uker, som før (`getPrematureWeeks`).
+- **Bare far har rett:** far starter ved fødselen og slutter senest like lenge etter termin som ved fødsel på termin. Dette er en forenkling.
+- Stønadsdager er hverdager. Tapte og fratrukne dager telles som hverdager, mens datoene i kalenderen flyttes med kalenderdager.
+- **Barnehage:** før fødsel varsler kalenderen når et månedsskifte fra 3 uker før til 2 uker etter termin kan flytte retten til barnehageplass (`daycare-birth-risk.ts`). Etter fødsel regnes barnehagestart og kontantstøtte fra fødselsdatoen.

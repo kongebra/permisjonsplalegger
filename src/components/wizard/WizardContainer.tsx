@@ -47,7 +47,7 @@ export function WizardContainer({ skipIntro = false }: WizardContainerProps) {
     sharedWeeksToMother,
     daycareStartDate,
     daycareEnabled,
-    prematureBirthDate,
+    birthDate,
     setCurrentStep,
     nextStep,
     prevStep,
@@ -57,7 +57,7 @@ export function WizardContainer({ skipIntro = false }: WizardContainerProps) {
     setSharedWeeksToMother,
     setDaycareStartDate,
     setDaycareEnabled,
-    setPrematureBirthDate,
+    setBirthDate,
     completeWizard,
   } = useWizard();
 
@@ -194,8 +194,8 @@ export function WizardContainer({ skipIntro = false }: WizardContainerProps) {
           <DueDateStep
             value={dueDate}
             onChange={setDueDate}
-            prematureBirthDate={prematureBirthDate}
-            onPrematureChange={setPrematureBirthDate}
+            birthDate={birthDate}
+            onBirthDateChange={setBirthDate}
           />
         );
       case 2:

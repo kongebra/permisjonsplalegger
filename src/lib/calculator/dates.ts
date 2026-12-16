@@ -246,9 +246,22 @@ export function buildLeaveSegments(
   _daycareStartDate: Date,
   _vacationWeeks: VacationWeek[],
   prematureWeeks: number = 0,
+  birthShiftDays: number = 0,
 ): LeaveSegment[] {
   const segments: LeaveSegment[] = [];
   const config = LEAVE_CONFIG[coverage];
+
+  // Fødsel før eller etter termin (se birth-timing.ts). Prematur fødsel har egen modell i hele uker.
+  const shift = prematureWeeks > 0 ? 0 : birthShiftDays;
+  const birth = addDays(dueDate, shift);
+  // Født etter termin: dagene etter termin trekkes fra fellesperioden, så slutten ligger fast
+  let lateDaysLeft = Math.max(0, shift);
+  // Kutter en periode med de dagene som gjenstår å trekke fra
+  const shorten = (start: Date, weeks: number): { end: Date; weeks: number } => {
+    const cut = Math.min(lateDaysLeft, weeks * 7);
+    lateDaysLeft -= cut;
+    return { end: addDays(addWeeks(start, weeks), -cut), weeks: weeks - cut / 7 };
+  };
 
   // leaveStart med prematur-justering
   const normalLeaveStart = calculateLeaveStart(dueDate, coverage);
@@ -257,10 +270,12 @@ export function buildLeaveSegments(
     : normalLeaveStart;
 
   if (rights === 'father-only') {
-    // Far starter på termindato (ikke leaveStart = termin - 3 uker)
-    const fatherStart = dueDate;
+    // Far starter ved fødselen (termin hvis barnet ikke er født ennå)
+    const fatherStart = birth;
     const noReqEnd = addWeeks(fatherStart, config.fatherOnly.noRequirement);
-    const withReqEnd = addWeeks(noReqEnd, config.fatherOnly.withRequirement);
+    // Født etter termin: perioden slutter fortsatt like lenge etter termin
+    const withReq = shorten(noReqEnd, config.fatherOnly.withRequirement);
+    const withReqEnd = withReq.end;
 
     segments.push({
       parent: 'father',
@@ -275,7 +290,7 @@ export function buildLeaveSegments(
       type: 'activity-required',
       start: noReqEnd,
       end: withReqEnd,
-      weeks: config.fatherOnly.withRequirement,
+      weeks: withReq.weeks,
     });
 
     return segments;
@@ -283,8 +298,21 @@ export function buildLeaveSegments(
 
   let currentDate = leaveStart;
 
-  // Mor: Før fødsel (3 uker + premature uker)
-  if (config.preBirth + prematureWeeks > 0) {
+  if (shift !== 0) {
+    // Mor: Før fødsel, fra 3 uker før termin til fødselen.
+    // Født før termin: resten av de 3 ukene faller bort. Født etter termin: perioden blir lengre.
+    if (birth > leaveStart) {
+      segments.push({
+        parent: 'mother',
+        type: 'preBirth',
+        start: leaveStart,
+        end: birth,
+        weeks: daysBetween(leaveStart, birth) / 7,
+      });
+    }
+    currentDate = birth;
+  } else if (config.preBirth + prematureWeeks > 0) {
+    // Mor: Før fødsel (3 uker + premature uker)
     const preBirthEnd = addWeeks(currentDate, config.preBirth + prematureWeeks);
     segments.push({
       parent: 'mother',
@@ -326,15 +354,17 @@ export function buildLeaveSegments(
   // Ved "kun mor": hele fellesperioden går til mor
   const motherSharedWeeks = rights === 'mother-only' ? config.shared : sharedWeeksToMother;
   if (motherSharedWeeks > 0) {
-    const sharedEnd = addWeeks(currentDate, motherSharedWeeks);
-    segments.push({
-      parent: 'mother',
-      type: 'shared',
-      start: currentDate,
-      end: sharedEnd,
-      weeks: motherSharedWeeks,
-    });
-    currentDate = sharedEnd;
+    const shared = shorten(currentDate, motherSharedWeeks);
+    if (shared.end > currentDate) {
+      segments.push({
+        parent: 'mother',
+        type: 'shared',
+        start: currentDate,
+        end: shared.end,
+        weeks: shared.weeks,
+      });
+    }
+    currentDate = shared.end;
   }
 
   // Mor: Fedrekvoten (kun når mor er alene - hun får hele permisjonen)
@@ -390,14 +420,16 @@ export function buildLeaveSegments(
   // Far: Fellesperiode
   if (sharedWeeksToFather > 0) {
     const fatherSharedStart = fatherQuotaEnd;
-    const fatherSharedEnd = addWeeks(fatherSharedStart, sharedWeeksToFather);
-    segments.push({
-      parent: 'father',
-      type: 'shared',
-      start: fatherSharedStart,
-      end: fatherSharedEnd,
-      weeks: sharedWeeksToFather,
-    });
+    const shared = shorten(fatherSharedStart, sharedWeeksToFather);
+    if (shared.end > fatherSharedStart) {
+      segments.push({
+        parent: 'father',
+        type: 'shared',
+        start: fatherSharedStart,
+        end: shared.end,
+        weeks: shared.weeks,
+      });
+    }
   }
 
   return segments;
@@ -415,36 +447,13 @@ export function calculateLeave(
   daycareStartDate: Date,
   vacationWeeks: VacationWeek[] = [],
   prematureWeeks: number = 0,
+  birthShiftDays: number = 0,
 ): LeaveResult {
   // Prematur fødsel: leaveStart flyttes X uker bakover
   const leaveStart = prematureWeeks > 0
     ? subtractWeeks(calculateLeaveStart(dueDate, coverage), prematureWeeks)
     : calculateLeaveStart(dueDate, coverage);
-
-  const motherPeriod = calculateMotherPeriod(
-    leaveStart,
-    dueDate,
-    coverage,
-    sharedWeeksToMother,
-    rights,
-    prematureWeeks,
-  );
-
-  const fatherPeriod = calculateFatherPeriod(
-    motherPeriod.end,
-    coverage,
-    sharedWeeksToMother,
-    overlapWeeks,
-    rights,
-  );
-
-  // Finn siste slutt-dato
-  const lastLeaveEnd = fatherPeriod
-    ? new Date(Math.max(motherPeriod.end.getTime(), fatherPeriod.end.getTime()))
-    : motherPeriod.end;
-
-  const gap = calculateGap(lastLeaveEnd, daycareStartDate);
-  const vacationDaysNeeded = calculateVacationDaysNeeded(gap, vacationWeeks);
+  const birth = prematureWeeks > 0 ? dueDate : addDays(dueDate, birthShiftDays);
 
   const segments = buildLeaveSegments(
     dueDate,
@@ -455,11 +464,24 @@ export function calculateLeave(
     daycareStartDate,
     vacationWeeks,
     prematureWeeks,
+    birthShiftDays,
   );
 
+  // Periodene for hver forelder er summen av segmentene deres
+  const motherPeriod = periodFromSegments(segments, 'mother') ?? { start: birth, end: birth, weeks: 0 };
+  const fatherPeriod = periodFromSegments(segments, 'father');
+
+  // Finn siste slutt-dato
+  const lastLeaveEnd = fatherPeriod
+    ? new Date(Math.max(motherPeriod.end.getTime(), fatherPeriod.end.getTime()))
+    : motherPeriod.end;
+
+  const gap = calculateGap(lastLeaveEnd, daycareStartDate);
+  const vacationDaysNeeded = calculateVacationDaysNeeded(gap, vacationWeeks);
+
   // Total kalendertid (overlapp forkorter denne)
-  // Far-only: permisjon starter på termindato, ikke 3 uker før
-  const calendarStart = rights === 'father-only' ? dueDate : leaveStart;
+  // Far-only: permisjon starter ved fødsel, ikke 3 uker før termin
+  const calendarStart = rights === 'father-only' ? birth : motherPeriod.start;
   const totalCalendarWeeks = weeksBetween(calendarStart, lastLeaveEnd);
 
   return {
@@ -477,6 +499,20 @@ export function calculateLeave(
     gap,
     totalCalendarWeeks,
     vacationDaysNeeded,
+  };
+}
+
+/** Første start, siste slutt og sum av uker for én forelders segmenter */
+function periodFromSegments(
+  segments: LeaveSegment[],
+  parent: 'mother' | 'father',
+): { start: Date; end: Date; weeks: number } | null {
+  const own = segments.filter((s) => s.parent === parent);
+  if (own.length === 0) return null;
+  return {
+    start: new Date(Math.min(...own.map((s) => s.start.getTime()))),
+    end: new Date(Math.max(...own.map((s) => s.end.getTime()))),
+    weeks: own.reduce((sum, s) => sum + s.weeks, 0),
   };
 }
 

@@ -19,7 +19,7 @@ export interface WizardSlice {
   sharedWeeksToMother: number;
   daycareStartDate: Date | null;
   daycareEnabled: boolean;
-  prematureBirthDate: Date | null;
+  birthDate: Date | null;
   monthlyBudgetLimit: number; // 0 = ikke satt
 
   // Actions
@@ -35,7 +35,7 @@ export interface WizardSlice {
   setSharedWeeksToMother: (weeks: number) => void;
   setDaycareStartDate: (date: Date | null) => void;
   setDaycareEnabled: (enabled: boolean) => void;
-  setPrematureBirthDate: (date: Date | null) => void;
+  setBirthDate: (date: Date | null) => void;
   setMonthlyBudgetLimit: (limit: number) => void;
 }
 
@@ -54,7 +54,7 @@ export const createWizardSlice: StateCreator<WizardSlice, [], [], WizardSlice> =
   sharedWeeksToMother: getDefaultSharedWeeksToMother(100),
   daycareStartDate: getDefaultDaycareStart(new Date()),
   daycareEnabled: true,
-  prematureBirthDate: null,
+  birthDate: null,
   monthlyBudgetLimit: 0,
 
   // Navigation actions
@@ -86,16 +86,16 @@ export const createWizardSlice: StateCreator<WizardSlice, [], [], WizardSlice> =
       sharedWeeksToMother: getDefaultSharedWeeksToMother(100),
       daycareStartDate: getDefaultDaycareStart(new Date()),
       daycareEnabled: true,
-      prematureBirthDate: null,
+      birthDate: null,
       monthlyBudgetLimit: 0,
     }),
 
   // Configuration actions
   setDueDate: (date) => {
-    const { daycareEnabled, daycareStartDate } = get();
-    // Auto-update daycare date if it hasn't been manually set
+    const { daycareEnabled, daycareStartDate, birthDate } = get();
+    // Auto-update daycare date if it hasn't been manually set. Barnehageretten følger fødselsdatoen når den er kjent.
     if (daycareEnabled && daycareStartDate) {
-      const defaultDaycare = getDefaultDaycareStart(date);
+      const defaultDaycare = getDefaultDaycareStart(birthDate ?? date);
       set({ dueDate: date, daycareStartDate: defaultDaycare });
     } else {
       set({ dueDate: date });
@@ -119,8 +119,8 @@ export const createWizardSlice: StateCreator<WizardSlice, [], [], WizardSlice> =
 
   setDaycareEnabled: (enabled) => {
     if (enabled) {
-      const { dueDate } = get();
-      set({ daycareEnabled: true, daycareStartDate: getDefaultDaycareStart(dueDate) });
+      const { dueDate, birthDate } = get();
+      set({ daycareEnabled: true, daycareStartDate: getDefaultDaycareStart(birthDate ?? dueDate) });
     } else {
       set({ daycareEnabled: false, daycareStartDate: null });
     }
@@ -128,17 +128,17 @@ export const createWizardSlice: StateCreator<WizardSlice, [], [], WizardSlice> =
 
   setMonthlyBudgetLimit: (limit) => set({ monthlyBudgetLimit: limit }),
 
-  setPrematureBirthDate: (date) => {
+  setBirthDate: (date) => {
     const { daycareEnabled } = get();
     // Barnehagestart baseres på faktisk fødselsdato (barnet fyller 1 år på fødselsdagen)
     if (daycareEnabled && date) {
-      set({ prematureBirthDate: date, daycareStartDate: getDefaultDaycareStart(date) });
+      set({ birthDate: date, daycareStartDate: getDefaultDaycareStart(date) });
     } else if (daycareEnabled && !date) {
       // Tilbakestill til termin-basert barnehagestart
       const { dueDate } = get();
-      set({ prematureBirthDate: null, daycareStartDate: getDefaultDaycareStart(dueDate) });
+      set({ birthDate: null, daycareStartDate: getDefaultDaycareStart(dueDate) });
     } else {
-      set({ prematureBirthDate: date });
+      set({ birthDate: date });
     }
   },
 });

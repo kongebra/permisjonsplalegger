@@ -10,7 +10,7 @@ import { calculateCashBenefit } from '@/lib/calculator/cash-benefit';
 import { GlossaryTerm } from '@/components/ui/glossary-term';
 import { Button } from '@/components/ui/button';
 import type { LeaveResult, CustomPeriod } from '@/lib/types';
-import { formatCurrency, formatDateRange, formatDays, formatMonthSpan, formatWeeks, formatWorkdays } from '@/lib/format';
+import { formatCurrency, formatDateRange, formatDays, formatLeaveWeeks, formatMonthSpan, formatWorkdays } from '@/lib/format';
 import { KONTANTSTOTTE } from '@/lib/constants';
 
 interface PlanStatusBarProps {
@@ -18,7 +18,7 @@ interface PlanStatusBarProps {
   customPeriods: CustomPeriod[];
   daycareEnabled: boolean;
   daycareDate: Date | null;
-  /** Faktisk fødselsdato hvis barnet er født for tidlig, ellers termindato */
+  /** Faktisk fødselsdato hvis barnet er født, ellers termindato */
   birthDate: Date;
   /** Åpner «Ny periode» med ferie i det første udekkede området av gapet */
   onFillGap?: (range: UncoveredRange) => void;
@@ -136,7 +136,7 @@ export function PlanStatusBar({
           <li className="flex items-center gap-1.5">
             <span aria-hidden="true" className="w-2.5 h-2.5 rounded-sm bg-mother-base" />
             <span>
-              <span className="font-medium text-foreground">Mor</span> {formatWeeks(leaveResult.mother.weeks)}
+              <span className="font-medium text-foreground">Mor</span> {formatLeaveWeeks(leaveResult.mother.weeks)}
             </span>
           </li>
         )}
@@ -144,7 +144,7 @@ export function PlanStatusBar({
           <li className="flex items-center gap-1.5">
             <span aria-hidden="true" className="w-2.5 h-2.5 rounded-sm bg-father-base" />
             <span>
-              <span className="font-medium text-foreground">Far</span> {formatWeeks(leaveResult.father.weeks)}
+              <span className="font-medium text-foreground">Far</span> {formatLeaveWeeks(leaveResult.father.weeks)}
             </span>
           </li>
         )}

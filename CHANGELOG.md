@@ -10,6 +10,7 @@
 - Økonomifanen viser svaret på 80 eller 100 % først
 - Se hvor mye kontantstøtte dere kan få før barnehagestart
 - Huskeliste med når dere må søke Nav og si fra til arbeidsgiveren
+- Legg inn når barnet ble født, så regner planen med fødsel før eller etter termin
 
 ### Rettet
 

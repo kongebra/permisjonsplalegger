@@ -3,7 +3,7 @@ import type { CalendarEvent, IconMarker } from './types';
 import { getSegmentPattern } from '@/components/calendar/colors';
 
 const SEGMENT_LABELS: Record<string, Record<'mother' | 'father', string>> = {
-  preBirth: { mother: 'Mor før termin', father: 'Far før termin' },
+  preBirth: { mother: 'Mor før fødsel', father: 'Far før fødsel' },
   mandatory: { mother: 'Mor obligatorisk', father: 'Far obligatorisk' },
   quota: { mother: 'Mors kvote', father: 'Fars kvote' },
   shared: { mother: 'Fellesperiode (mor)', father: 'Fellesperiode (far)' },

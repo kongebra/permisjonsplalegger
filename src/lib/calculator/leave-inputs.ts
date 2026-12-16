@@ -4,25 +4,18 @@
 
 import { LEAVE_CONFIG } from '../constants';
 import type { Coverage } from '../types';
-import { subtractWeeks, weeksBetween } from './dates';
-
-// NAV utvider permisjonen ved fødsel før svangerskapsuke 33, dvs. mer enn 7 uker før termin
-const PREMATURE_WEEKS_BEFORE_DUE_DATE = 7;
+import { getBirthTiming } from './birth-timing';
 
 /**
- * Antall ekstra uker permisjon ved prematur fødsel, slik kalenderen regner dem:
- * hele uker fra fødselsdato til ordinær permisjonsstart (3 uker før termin).
+ * Antall ekstra uker permisjon ved prematur fødsel (før uke 33), i hele uker.
  * Gir 0 uten fødselsdato, eller når barnet er født i uke 33 eller senere.
  */
 export function getPrematureWeeks(
   dueDate: Date,
   coverage: Coverage,
-  prematureBirthDate: Date | null | undefined,
+  birthDate: Date | null | undefined,
 ): number {
-  if (!prematureBirthDate) return 0;
-  if (prematureBirthDate >= subtractWeeks(dueDate, PREMATURE_WEEKS_BEFORE_DUE_DATE)) return 0;
-  const normalLeaveStart = subtractWeeks(dueDate, LEAVE_CONFIG[coverage].preBirth);
-  return Math.max(0, Math.round(weeksBetween(prematureBirthDate, normalLeaveStart)));
+  return getBirthTiming(dueDate, coverage, birthDate).prematureWeeks;
 }
 
 /**

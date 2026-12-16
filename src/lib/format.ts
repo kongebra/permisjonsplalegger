@@ -41,6 +41,19 @@ export function formatWorkdays(workDays: number): string {
   return days > 0 ? `${formatWeeks(weeks)} ${formatDays(days)}` : formatWeeks(weeks);
 }
 
+/** Kalenderdager som uker og dager: 35 -> "5 uker", 9 -> "1 uke 2 dager", 3 -> "3 dager" */
+export function formatCalendarDays(days: number): string {
+  const weeks = Math.floor(days / 7);
+  const rest = days % 7;
+  if (weeks === 0) return formatDays(rest);
+  return rest > 0 ? `${formatWeeks(weeks)} ${formatDays(rest)}` : formatWeeks(weeks);
+}
+
+/** Permisjonsuker som kan ha dager i tillegg (f.eks. ved fødsel etter termin): 17.8 -> "17 uker 4 dager" */
+export function formatLeaveWeeks(weeks: number): string {
+  return formatWorkdays(Math.round(weeks * WORK_DAYS_PER_WEEK));
+}
+
 /**
  * Datoområde for visning, med inklusiv sluttdato (internt er slutten eksklusiv):
  * "20.–31. juli", "28. juli – 3. aug." og "28. des. 2027 – 3. jan. 2028".

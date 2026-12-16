@@ -7,7 +7,7 @@ import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { usePlannerStore } from './index';
 import type { LeaveResult, EconomyComparisonInput, EconomyResult } from '@/lib/types';
-import { calculateLeave, getPrematureWeeks } from '@/lib/calculator';
+import { calculateLeave, getBirthTiming } from '@/lib/calculator';
 import { compareScenarios, hasEconomyInput } from '@/lib/calculator/economy';
 
 /**
@@ -24,7 +24,7 @@ export function useWizard() {
       sharedWeeksToMother: state.sharedWeeksToMother,
       daycareStartDate: state.daycareStartDate,
       daycareEnabled: state.daycareEnabled,
-      prematureBirthDate: state.prematureBirthDate,
+      birthDate: state.birthDate,
       monthlyBudgetLimit: state.monthlyBudgetLimit,
       setCurrentStep: state.setCurrentStep,
       nextStep: state.nextStep,
@@ -37,7 +37,7 @@ export function useWizard() {
       setSharedWeeksToMother: state.setSharedWeeksToMother,
       setDaycareStartDate: state.setDaycareStartDate,
       setDaycareEnabled: state.setDaycareEnabled,
-      setPrematureBirthDate: state.setPrematureBirthDate,
+      setBirthDate: state.setBirthDate,
       setMonthlyBudgetLimit: state.setMonthlyBudgetLimit,
     }))
   );
@@ -152,7 +152,7 @@ export function useEconomy() {
  * when the underlying wizard inputs change.
  */
 export function useCalculatedLeave(): LeaveResult {
-  const { dueDate, coverage, rights, sharedWeeksToMother, daycareStartDate, daycareEnabled, prematureBirthDate } =
+  const { dueDate, coverage, rights, sharedWeeksToMother, daycareStartDate, daycareEnabled, birthDate } =
     usePlannerStore(
       useShallow((state) => ({
         dueDate: state.dueDate,
@@ -161,13 +161,13 @@ export function useCalculatedLeave(): LeaveResult {
         sharedWeeksToMother: state.sharedWeeksToMother,
         daycareStartDate: state.daycareStartDate,
         daycareEnabled: state.daycareEnabled,
-        prematureBirthDate: state.prematureBirthDate,
+        birthDate: state.birthDate,
       }))
     );
 
   const dueDateMs = dueDate.getTime();
   const daycareDateMs = daycareStartDate?.getTime() ?? 0;
-  const prematureBirthDateMs = prematureBirthDate?.getTime() ?? 0;
+  const birthDateMs = birthDate?.getTime() ?? 0;
 
   return useMemo(() => {
     const effectiveDaycareDate =
@@ -175,7 +175,7 @@ export function useCalculatedLeave(): LeaveResult {
         ? daycareStartDate
         : new Date(dueDate.getFullYear() + 3, 7, 1);
 
-    const prematureWeeks = getPrematureWeeks(dueDate, coverage, prematureBirthDate);
+    const { prematureWeeks, shiftDays } = getBirthTiming(dueDate, coverage, birthDate);
 
     return calculateLeave(
       dueDate,
@@ -186,9 +186,10 @@ export function useCalculatedLeave(): LeaveResult {
       effectiveDaycareDate,
       [],
       prematureWeeks,
+      shiftDays,
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dueDateMs, coverage, rights, sharedWeeksToMother, daycareDateMs, daycareEnabled, prematureBirthDateMs]);
+  }, [dueDateMs, coverage, rights, sharedWeeksToMother, daycareDateMs, daycareEnabled, birthDateMs]);
 }
 
 /**
@@ -224,7 +225,7 @@ export function useCanProceed(): boolean {
  * father's for father-only).
  */
 function useEconomyInput(): EconomyComparisonInput | null {
-  const { dueDate, coverage, rights, sharedWeeksToMother, daycareStartDate, daycareEnabled, prematureBirthDate } =
+  const { dueDate, coverage, rights, sharedWeeksToMother, daycareStartDate, daycareEnabled, birthDate } =
     usePlannerStore(
       useShallow((state) => ({
         dueDate: state.dueDate,
@@ -233,7 +234,7 @@ function useEconomyInput(): EconomyComparisonInput | null {
         sharedWeeksToMother: state.sharedWeeksToMother,
         daycareStartDate: state.daycareStartDate,
         daycareEnabled: state.daycareEnabled,
-        prematureBirthDate: state.prematureBirthDate,
+        birthDate: state.birthDate,
       }))
     );
 
@@ -246,7 +247,7 @@ function useEconomyInput(): EconomyComparisonInput | null {
 
   const dueDateMs = dueDate.getTime();
   const daycareDateMs = daycareStartDate?.getTime() ?? 0;
-  const prematureBirthDateMs = prematureBirthDate?.getTime() ?? 0;
+  const birthDateMs = birthDate?.getTime() ?? 0;
 
   return useMemo(() => {
     if (!hasEconomyInput(rights, motherEconomy, fatherEconomy)) return null;
@@ -262,12 +263,13 @@ function useEconomyInput(): EconomyComparisonInput | null {
       rights,
       sharedWeeksToMother,
       daycareStartDate: effectiveDaycare,
-      prematureWeeks: getPrematureWeeks(dueDate, coverage, prematureBirthDate),
+      prematureWeeks: getBirthTiming(dueDate, coverage, birthDate).prematureWeeks,
+      birthShiftDays: getBirthTiming(dueDate, coverage, birthDate).shiftDays,
       motherEconomy,
       fatherEconomy: rights !== 'mother-only' ? fatherEconomy : undefined,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dueDateMs, coverage, rights, sharedWeeksToMother, daycareDateMs, daycareEnabled, prematureBirthDateMs, motherEconomy, fatherEconomy]);
+  }, [dueDateMs, coverage, rights, sharedWeeksToMother, daycareDateMs, daycareEnabled, birthDateMs, motherEconomy, fatherEconomy]);
 }
 
 /**

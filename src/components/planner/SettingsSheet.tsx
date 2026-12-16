@@ -4,7 +4,7 @@ import { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { format, isEqual } from 'date-fns';
 import { nb } from 'date-fns/locale';
-import { ChevronDown, CalendarDays, Users, Percent, Baby, Wallet, Trash2 } from 'lucide-react';
+import { ChevronDown, CalendarDays, Cake, Users, Percent, Baby, Wallet, Trash2 } from 'lucide-react';
 import {
   Sheet,
   SheetContent,
@@ -33,7 +33,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { COVERAGE_IS_FINAL, LEAVE_CONFIG } from '@/lib/constants';
-import { getTotalLeaveWeeks } from '@/lib/calculator';
+import { getDefaultDaycareStart, getTotalLeaveWeeks } from '@/lib/calculator';
+import { BirthDateField, canBeBorn } from './BirthDateField';
 import { formatCurrency } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { Coverage, ParentRights, ParentEconomy } from '@/lib/types';
@@ -48,7 +49,7 @@ interface SettingsSheetProps {
   onOpenChange: (open: boolean) => void;
 }
 
-type SettingsSection = 'dueDate' | 'rights' | 'coverage' | 'distribution' | 'daycare' | 'economy' | null;
+type SettingsSection = 'dueDate' | 'birth' | 'rights' | 'coverage' | 'distribution' | 'daycare' | 'economy' | null;
 
 /** Likhet for valgfrie datoer (begge udefinerte teller som lik). */
 function isSameOptionalDate(a?: Date | null, b?: Date | null): boolean {
@@ -66,6 +67,7 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
 
   // Local settings state (edited in sheet, applied on "Oppdater")
   const [dueDate, setDueDate] = useState(wizard.dueDate);
+  const [birthDate, setBirthDate] = useState(wizard.birthDate);
   const dueDateRange = getDueDateRange(dueDate);
   const [rights, setRights] = useState(wizard.rights);
   const [coverage, setCoverage] = useState(wizard.coverage);
@@ -81,9 +83,12 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
-  // Sync local state when sheet opens
-  const handleOpenChange = useCallback((isOpen: boolean) => {
-    if (isOpen) {
+  // Synk lokal state hver gang arket åpnes, også når det åpnes fra kalenderen.
+  // Terminen har passert uten fødselsdato: åpne rett på fødselsdatoen.
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) {
       setDueDate(wizard.dueDate);
       setRights(wizard.rights);
       setCoverage(wizard.coverage);
@@ -93,14 +98,27 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
       setMotherEconomy(economy.motherEconomy);
       setFatherEconomy(economy.fatherEconomy);
       setMonthlyBudgetLimit(wizard.monthlyBudgetLimit);
-      setExpandedSection(null);
+      setBirthDate(wizard.birthDate);
+      setExpandedSection(!wizard.birthDate && new Date() > wizard.dueDate ? 'birth' : null);
     }
-    onOpenChange(isOpen);
-  }, [wizard, economy, onOpenChange]);
+  }
+
+  const handleOpenChange = useCallback((isOpen: boolean) => onOpenChange(isOpen), [onOpenChange]);
+
+  // Barnehageretten følger fødselsdatoen når den er kjent, ellers termin
+  const changeDueDate = (date: Date) => {
+    setDueDate(date);
+    if (daycareEnabled) setDaycareStartDate(getDefaultDaycareStart(birthDate ?? date));
+  };
+  const changeBirthDate = (date: Date | null) => {
+    setBirthDate(date);
+    if (daycareEnabled) setDaycareStartDate(getDefaultDaycareStart(date ?? dueDate));
+  };
 
   // Check if changes are "destructive" (require period recalculation)
   const isDestructiveChange =
     !isEqual(dueDate, wizard.dueDate) ||
+    !isSameOptionalDate(birthDate, wizard.birthDate) ||
     coverage !== wizard.coverage ||
     rights !== wizard.rights ||
     sharedWeeksToMother !== wizard.sharedWeeksToMother;
@@ -116,6 +134,7 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
   // Derive changed fields for analytics (no sensitive data)
   const changedFields = [
     !isEqual(dueDate, wizard.dueDate) && 'due_date',
+    !isSameOptionalDate(birthDate, wizard.birthDate) && 'birth_date',
     coverage !== wizard.coverage && 'coverage',
     rights !== wizard.rights && 'rights',
     sharedWeeksToMother !== wizard.sharedWeeksToMother && 'distribution',
@@ -137,12 +156,13 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
       daycareEnabled,
       motherEconomy,
       fatherEconomy,
+      birthDate,
     });
     applyMonthlyBudgetLimit(monthlyBudgetLimit);
     setShowConfirmDialog(false);
     onOpenChange(false);
   }, [
-    changedFields, dueDate, rights, coverage, sharedWeeksToMother,
+    changedFields, dueDate, birthDate, rights, coverage, sharedWeeksToMother,
     daycareStartDate, daycareEnabled, motherEconomy, fatherEconomy,
     monthlyBudgetLimit, recalculateFromSettings, applyMonthlyBudgetLimit, onOpenChange,
   ]);
@@ -190,7 +210,7 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
                 <Calendar
                   mode="single"
                   selected={dueDate}
-                  onSelect={(date) => date && setDueDate(date)}
+                  onSelect={(date) => date && changeDueDate(date)}
                   locale={nb}
                   captionLayout="dropdown"
                   // Åpne på valgt måned, ikke dagens måned
@@ -201,6 +221,19 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
                 />
               </div>
             </SettingsRow>
+
+            {/* Fødselsdato, når barnet kan være født */}
+            {canBeBorn(dueDate) && (
+              <SettingsRow
+                icon={<Cake className="w-4 h-4" />}
+                label="Fødselsdato"
+                value={birthDate ? format(birthDate, 'd. MMM yyyy', { locale: nb }) : 'Ikke født ennå'}
+                expanded={expandedSection === 'birth'}
+                onToggle={() => toggleSection('birth')}
+              >
+                <BirthDateField dueDate={dueDate} birthDate={birthDate} onChange={changeBirthDate} coverage={coverage} />
+              </SettingsRow>
+            )}
 
             {/* Rights */}
             <SettingsRow
@@ -409,6 +442,7 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
             <DialogDescription>
               Endring av {[
                 !isEqual(dueDate, wizard.dueDate) && 'termindato',
+                !isSameOptionalDate(birthDate, wizard.birthDate) && 'fødselsdato',
                 coverage !== wizard.coverage && 'dekningsgrad',
                 rights !== wizard.rights && 'rettigheter',
                 sharedWeeksToMother !== wizard.sharedWeeksToMother && 'fordeling',
