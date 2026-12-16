@@ -32,7 +32,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { LEAVE_CONFIG } from '@/lib/constants';
+import { COVERAGE_IS_FINAL, LEAVE_CONFIG } from '@/lib/constants';
 import { getTotalLeaveWeeks } from '@/lib/calculator';
 import { formatCurrency } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -256,6 +256,7 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
                   </button>
                 ))}
               </div>
+              <p className="mt-2 text-xs text-muted-foreground">{COVERAGE_IS_FINAL}</p>
             </SettingsRow>
 
             {/* Distribution (only if both parents) */}
@@ -379,6 +380,9 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
 
           {/* Bottom area: delete + update button */}
           <div className="border-t px-4 py-4 space-y-3">
+            <p className="text-xs text-muted-foreground">
+              Planen lagres automatisk i nettleseren på denne enheten.
+            </p>
             <Button
               onClick={handleApply}
               disabled={!hasChanges}

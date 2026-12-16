@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useCallback, useSyncExternalStore, useRef } from 'react';
+import { useEffect, useSyncExternalStore, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useShallow } from 'zustand/react/shallow';
 import { usePlannerStore } from '@/store';
@@ -16,9 +16,8 @@ const SettingsSheet = dynamic(
 );
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { Save, Undo2, Settings } from 'lucide-react';
+import { Undo2, Settings } from 'lucide-react';
 import { AppBar, appBarButtonClass } from '@/components/brand/AppBar';
-import { cn } from '@/lib/utils';
 
 const emptySubscribe = () => () => {};
 
@@ -38,9 +37,6 @@ export default function KalenderPage() {
   const {
     wizardCompleted,
     checkForSavedPlan,
-    savePlan,
-    autoSaveEnabled,
-    setAutoSaveEnabled,
     undoStack,
     undo,
     showSettings,
@@ -49,9 +45,6 @@ export default function KalenderPage() {
     useShallow((state) => ({
       wizardCompleted: state.wizardCompleted,
       checkForSavedPlan: state.checkForSavedPlan,
-      savePlan: state.savePlan,
-      autoSaveEnabled: state.autoSaveEnabled,
-      setAutoSaveEnabled: state.setAutoSaveEnabled,
       undoStack: state.undoStack,
       undo: state.undo,
       showSettings: state.showSettings,
@@ -75,13 +68,6 @@ export default function KalenderPage() {
       router.push('/planlegger');
     }
   }, [checkForSavedPlan, router]);
-
-  const handleSave = useCallback(() => {
-    savePlan();
-    if (!autoSaveEnabled) {
-      setAutoSaveEnabled(true);
-    }
-  }, [savePlan, autoSaveEnabled, setAutoSaveEnabled]);
 
   // Show skeleton during SSR or before initialization completes
   if (!isClient || !wizardCompleted) {
@@ -116,22 +102,6 @@ export default function KalenderPage() {
           <Settings className="w-4 h-4" />
         </Button>
 
-        {/* Save button */}
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleSave}
-          className={cn(
-            'flex items-center gap-1 border-hero-foreground/30 bg-transparent shadow-none',
-            appBarButtonClass,
-          )}
-        >
-          <Save className="w-4 h-4" />
-          <span className="hidden sm:inline">Lagre</span>
-        </Button>
-        {autoSaveEnabled && (
-          <span className="text-xs text-hero-muted hidden sm:inline">Auto</span>
-        )}
       </AppBar>
 
       {/* Main content */}

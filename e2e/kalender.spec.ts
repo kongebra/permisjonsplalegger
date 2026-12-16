@@ -29,7 +29,22 @@ test.describe('Kalender', () => {
     await expect(page.getByRole('status').filter({ hasText: 'Endringen er angret.' })).toBeVisible();
   });
 
-  test('Listen over måneden viser gapet, kan fylle det og åpne perioden igjen', async ({ page }) => {
+  test('Endringer lagres automatisk, også når siden lastes på nytt med en gang', async ({ page }) => {
+    await completeWizard(page, { rights: 'both' });
+    const calendar = page.getByRole('tabpanel', { name: 'Kalender' });
+    await expect(page.getByRole('button', { name: 'Lagre' })).toHaveCount(0);
+
+    await calendar.getByRole('button', { name: 'Fyll gapet med ferie' }).click();
+    const modal = page.getByRole('dialog', { name: 'Ny periode' });
+    await modal.getByRole('button', { name: 'Legg til' }).click();
+    await expect(calendar.getByRole('status')).toContainText(/er dekket/);
+
+    // Ingen venting: lagringen som står i kø, skal skje når siden skjules
+    await page.reload();
+    await expect(page.getByRole('tabpanel', { name: 'Kalender' }).getByRole('status')).toContainText(/er dekket/);
+  });
+
+  test('Listen over måneden viser gapet, og ferien som fyller det kan åpnes derfra', async ({ page }) => {
     await completeWizard(page, { rights: 'both' });
     const calendar = page.getByRole('tabpanel', { name: 'Kalender' });
     await calendar.getByRole('button', { name: /^Bhg / }).click();
@@ -39,7 +54,7 @@ test.describe('Kalender', () => {
     const agenda = calendar.getByRole('region', { name: 'Perioder denne måneden' });
     await expect(agenda).toContainText('Gap uten dekning');
 
-    await agenda.getByRole('button', { name: 'Fyll med ferie' }).click();
+    await calendar.getByRole('button', { name: 'Fyll gapet med ferie' }).click();
     const modal = page.getByRole('dialog', { name: 'Ny periode' });
     await modal.getByRole('button', { name: 'Legg til' }).click();
     await expect(modal).toBeHidden();

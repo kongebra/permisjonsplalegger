@@ -63,7 +63,6 @@ describe('parseSavedPlan: gyldig plan', () => {
     expect(parsed?.jobSettings.father).toEqual({ jobType: 'office', vacationDays: 25 });
     expect(parsed?.economy?.mother.monthlySalary).toBe(50000);
     expect(parsed?.periods).toHaveLength(1);
-    expect(parsed?.autoSaveEnabled).toBe(true);
   });
 
   test('godtar planen e2e-testene bruker: coverage som streng og uten economy', () => {

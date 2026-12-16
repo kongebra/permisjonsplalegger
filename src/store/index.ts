@@ -80,7 +80,6 @@ export const usePlannerStore = create<PlannerStore>()(
           father: state.fatherEconomy,
         },
         periods: serializePeriods(state.periods),
-        autoSaveEnabled: state.autoSaveEnabled,
       };
 
       savePlanToStorage(plan);
@@ -133,8 +132,6 @@ export const usePlannerStore = create<PlannerStore>()(
       // Restore periods
       state.setPeriods(deserializePeriods(plan.periods));
 
-      // Restore persistence state
-      state.setAutoSaveEnabled(plan.autoSaveEnabled);
       state.markAsSaved();
 
       return true;
@@ -206,12 +203,27 @@ export const usePlannerStore = create<PlannerStore>()(
   }))
 );
 
-// Auto-save subscription (debounced)
+// Planen lagres alltid automatisk (debounced). Den ligger bare på denne enheten.
 let autoSaveTimeout: ReturnType<typeof setTimeout> | null = null;
+
+// Lagre ventende endringer med en gang når fanen lukkes eller skjules,
+// så en endring rett før man lukker ikke går tapt
+function flushPendingSave() {
+  if (!autoSaveTimeout) return;
+  clearTimeout(autoSaveTimeout);
+  autoSaveTimeout = null;
+  usePlannerStore.getState().savePlan();
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', flushPendingSave);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushPendingSave();
+  });
+}
 
 usePlannerStore.subscribe(
   (state) => ({
-    autoSaveEnabled: state.autoSaveEnabled,
     wizardCompleted: state.wizardCompleted,
     currentStep: state.currentStep,
     dueDate: state.dueDate,
@@ -227,10 +239,9 @@ usePlannerStore.subscribe(
     periods: state.periods,
   }),
   (curr, prev) => {
-    // Auto-save when wizard step changes (saves progress)
-    // or when autoSave is enabled and wizard is completed
+    // Lagre når veiviseren bytter steg (fremdrift), og ved alle endringer etter at veiviseren er ferdig
     const wizardStepChanged = curr.currentStep !== prev.currentStep;
-    const postWizardChange = curr.autoSaveEnabled && curr.wizardCompleted;
+    const postWizardChange = curr.wizardCompleted;
 
     if (!wizardStepChanged && !postWizardChange) return;
 
@@ -246,6 +257,7 @@ usePlannerStore.subscribe(
     }
 
     autoSaveTimeout = setTimeout(() => {
+      autoSaveTimeout = null;
       usePlannerStore.getState().savePlan();
     }, wizardStepChanged ? 500 : 2000);
   }

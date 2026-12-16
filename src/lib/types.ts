@@ -231,5 +231,4 @@ export interface SavedPlan {
     isLocked?: boolean;
     segmentType?: string;
   }>;
-  autoSaveEnabled: boolean;
 }
