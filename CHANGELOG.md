@@ -9,6 +9,7 @@
 - Tydelig at dekningsgraden gjelder begge foreldrene og ikke kan endres
 - Økonomifanen viser svaret på 80 eller 100 % først
 - Se hvor mye kontantstøtte dere kan få før barnehagestart
+- Huskeliste med når dere må søke Nav og si fra til arbeidsgiveren
 
 ### Rettet
 
