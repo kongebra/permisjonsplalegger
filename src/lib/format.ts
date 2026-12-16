@@ -56,3 +56,15 @@ export function formatDateRange(start: Date, endExclusive: Date): string {
   }
   return `${format(start, 'd. MMM', { locale: nb })} – ${format(last, 'd. MMM', { locale: nb })}`;
 }
+
+/**
+ * Måneder fra og med første til og med siste: "juli 2027", "januar–juli 2028"
+ * og "november 2027 – februar 2028".
+ */
+export function formatMonthSpan(first: Date, last: Date): string {
+  if (isSameMonth(first, last)) return format(first, 'MMMM yyyy', { locale: nb });
+  if (isSameYear(first, last)) {
+    return `${format(first, 'MMMM', { locale: nb })}–${format(last, 'MMMM yyyy', { locale: nb })}`;
+  }
+  return `${format(first, 'MMMM yyyy', { locale: nb })} – ${format(last, 'MMMM yyyy', { locale: nb })}`;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { formatDateRange, formatDays, formatWeeks, formatWorkdays, pluralize } from './format';
+import { formatDateRange, formatDays, formatMonthSpan, formatWeeks, formatWorkdays, pluralize } from './format';
 
 describe('pluralize', () => {
   test('bruker entall for 1', () => {
@@ -51,5 +51,13 @@ describe('formatDateRange', () => {
   });
   test('én dag vises som én dato', () => {
     expect(formatDateRange(new Date(2027, 6, 20), new Date(2027, 6, 21))).toBe('20. juli');
+  });
+});
+
+describe('formatMonthSpan', () => {
+  test('én måned, samme år og over årsskiftet', () => {
+    expect(formatMonthSpan(new Date(2027, 6, 1), new Date(2027, 6, 1))).toBe('juli 2027');
+    expect(formatMonthSpan(new Date(2028, 0, 1), new Date(2028, 6, 1))).toBe('januar–juli 2028');
+    expect(formatMonthSpan(new Date(2027, 10, 1), new Date(2028, 1, 1))).toBe('november 2027 – februar 2028');
   });
 });

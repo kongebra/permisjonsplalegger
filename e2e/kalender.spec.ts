@@ -44,6 +44,17 @@ test.describe('Kalender', () => {
     await expect(page.getByRole('tabpanel', { name: 'Kalender' }).getByRole('status')).toContainText(/er dekket/);
   });
 
+  test('Kalenderen viser kontantstøtte for måneden før barnehagestart', async ({ page }) => {
+    // Termin 15. juni 2026: barnet fyller 13 måneder i juli 2027, og barnehagen starter 1. august
+    await completeWizard(page, { rights: 'both' });
+    const calendar = page.getByRole('tabpanel', { name: 'Kalender' });
+    await expect(calendar.locator('p').filter({ hasText: 'Kontantstøtte:' })).toContainText(/7\s500\skr for juli 2027/);
+    await expect(calendar.getByRole('link', { name: /Les om kontantstøtte hos Nav/ })).toHaveAttribute(
+      'href',
+      'https://www.nav.no/kontantstotte',
+    );
+  });
+
   test('Listen over måneden viser gapet, og ferien som fyller det kan åpnes derfra', async ({ page }) => {
     await completeWizard(page, { rights: 'both' });
     const calendar = page.getByRole('tabpanel', { name: 'Kalender' });
