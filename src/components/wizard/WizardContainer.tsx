@@ -215,6 +215,7 @@ export function WizardContainer({ skipIntro = false }: WizardContainerProps) {
         return (
           <DaycareStep
             dueDate={dueDate}
+            birthDate={birthDate}
             daycareDate={daycareStartDate}
             daycareEnabled={daycareEnabled}
             leaveEndDate={leaveResult.gap.start}
