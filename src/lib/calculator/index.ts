@@ -99,6 +99,8 @@ export {
   calculateLeave,
   subtractWeeks,
   getTotalLeaveWeeks,
+  getMaxSharedWeeksToMother,
+  splitSharedWeeks,
   countWorkdaysInRange,
 } from './dates';
 export { convertSharedWeeksToMother, getPrematureWeeks } from './leave-inputs';

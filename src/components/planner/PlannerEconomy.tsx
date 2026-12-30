@@ -1,22 +1,24 @@
 'use client';
 
 import { useMemo } from 'react';
-import { differenceInDays } from 'date-fns';
+import { differenceInBusinessDays } from 'date-fns';
 import { Check, Wallet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EconomyComparison } from '@/components/results/EconomyComparison';
 import { useEconomyComparison, useWizard, usePeriods } from '@/store/hooks';
 import { usePlannerStore } from '@/store';
-import { LEAVE_CONFIG } from '@/lib/constants';
+import { LEAVE_CONFIG, WORK_DAYS_PER_WEEK } from '@/lib/constants';
 import { GlossaryTerm } from '@/components/ui/glossary-term';
+import type { CustomPeriod } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { MonthlyIncomeOverview } from './MonthlyIncomeOverview';
 import { CumulativeLiquidityChart } from './CumulativeLiquidityChart';
-import { formatCurrency, formatWeeks } from '@/lib/format';
+import { formatCurrency, formatLeaveWeeks } from '@/lib/format';
 import { calculateCashBenefit } from '@/lib/calculator/cash-benefit';
 
-function daysToWeeks(days: number) {
-  return Math.ceil(days / 7);
+/** Permisjonsuker slik NAV teller: hverdager delt på fem */
+function leaveWeeks(period: CustomPeriod) {
+  return differenceInBusinessDays(period.endDate, period.startDate) / WORK_DAYS_PER_WEEK;
 }
 
 function QuotaOverview() {
@@ -34,7 +36,7 @@ function QuotaOverview() {
     let sharedWeeksFather = 0;
 
     for (const p of permisjonPeriods) {
-      const weeks = daysToWeeks(differenceInDays(p.endDate, p.startDate));
+      const weeks = leaveWeeks(p);
 
       if (
         p.segmentType === 'quota' ||
@@ -51,7 +53,7 @@ function QuotaOverview() {
     }
 
     if (rights === 'mother-only') {
-      // Mor har hele permisjonen alene (49/61 uker), ikke bare mødrekvoten
+      // Mor har hele permisjonen alene (49 / 61 uker og 1 dag), ikke bare mødrekvoten
       result.push({
         label: 'Mors permisjon',
         used: Math.min(motherQuotaWeeks + sharedWeeksMother, config.total),
@@ -102,17 +104,17 @@ function QuotaOverview() {
       <h3 className="text-sm font-medium text-muted-foreground">Kvoteoversikt</h3>
       {quotas.map((quota) => (
         <div key={quota.label} className="space-y-1">
-          <div className="flex justify-between text-xs">
-            <span className="text-muted-foreground">
+          <div className="flex justify-between gap-3 text-xs">
+            <span className="shrink-0 text-muted-foreground">
               {quota.label === 'Mors kvote' && <>Mors <GlossaryTerm term="kvote">kvote</GlossaryTerm></>}
               {quota.label === 'Mors permisjon' && 'Mors permisjon'}
               {quota.label === 'Fars kvote' && <>Fars <GlossaryTerm term="kvote">kvote</GlossaryTerm></>}
               {quota.label === 'Fellesperiode' && <GlossaryTerm term="fellesperiode">Fellesperiode</GlossaryTerm>}
             </span>
-            <span className="font-medium">
+            <span className="text-right font-medium">
               {quota.sharedMother !== undefined
-                ? `Mor ${quota.sharedMother} + Far ${quota.sharedFather} / ${formatWeeks(quota.total)}`
-                : `${quota.used}/${formatWeeks(quota.total)}`}
+                ? `Mor ${formatLeaveWeeks(quota.sharedMother)} + Far ${formatLeaveWeeks(quota.sharedFather ?? 0)} / ${formatLeaveWeeks(quota.total)}`
+                : `${formatLeaveWeeks(quota.used)} / ${formatLeaveWeeks(quota.total)}`}
             </span>
           </div>
           {quota.sharedMother !== undefined ? (

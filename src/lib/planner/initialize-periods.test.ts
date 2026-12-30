@@ -1,5 +1,6 @@
 import { describe, test, expect } from 'bun:test';
 import {
+  addMissingLeaveDay,
   initializePeriodsFromLeave,
   reinitializePreservingUserPeriods,
 } from './initialize-periods';
@@ -240,5 +241,30 @@ describe('reinitializePreservingUserPeriods', () => {
     const current = [oldWizardPeriod, userPeriod];
     reinitializePreservingUserPeriods(current, leaveResult([]));
     expect(current).toEqual([oldWizardPeriod, userPeriod]);
+  });
+});
+
+describe('addMissingLeaveDay: planer lagret før 80% ble dagpresist', () => {
+  // Termin mandag 15. juni 2026, 80%, alle fellesuker til mor
+  const leave = calculateLeave(new Date(2026, 5, 15), 80, 'both', 20, 0, new Date(2027, 7, 1));
+  const current = initializePeriodsFromLeave(leave);
+  // Slik appen lagret den før: mors fellesperiode og fars kvote én dag for tidlig
+  const old = current.map((p) => {
+    if (p.parent === 'father') return { ...p, startDate: new Date(2027, 2, 15), endDate: new Date(2027, 6, 26) };
+    return p.segmentType === 'shared' ? { ...p, endDate: new Date(2027, 2, 15) } : p;
+  });
+  const vacation: CustomPeriod = {
+    id: 'ferie', type: 'ferie', parent: 'father', startDate: new Date(2027, 6, 26), endDate: new Date(2027, 7, 9),
+  };
+
+  test('urørte perioder får dagen, og egne perioder beholdes', () => {
+    expect(addMissingLeaveDay([...old, vacation], leave)).toEqual([...current, vacation]);
+  });
+
+  test('en plan brukeren har endret, røres ikke', () => {
+    const moved = old.map((p) => (p.parent === 'father' ? { ...p, startDate: new Date(2027, 4, 3) } : p));
+    expect(addMissingLeaveDay(moved, leave)).toBe(moved);
+    const removed = old.slice(0, -1);
+    expect(addMissingLeaveDay(removed, leave)).toBe(removed);
   });
 });

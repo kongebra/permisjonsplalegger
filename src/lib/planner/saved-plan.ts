@@ -153,6 +153,7 @@ export function parseSavedPlan(raw: unknown): SavedPlan | null {
     ...(economy && economy.mother && economy.father
       ? { economy: { mother: economy.mother, father: economy.father } }
       : {}),
+    ...(raw.dayPrecise === true ? { dayPrecise: true } : {}),
     periods: Array.isArray(raw.periods)
       ? raw.periods.flatMap((p) => {
           const period = parsePeriod(p);

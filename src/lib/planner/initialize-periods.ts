@@ -1,3 +1,4 @@
+import { differenceInCalendarDays } from 'date-fns';
 import type { LeaveResult, LeaveSegment, CustomPeriod, PlannerPeriodType } from '@/lib/types';
 
 const SEGMENT_TO_PERIOD_TYPE: Record<string, PlannerPeriodType> = {
@@ -65,4 +66,36 @@ export function reinitializePreservingUserPeriods(
   const userPeriods = currentPeriods.filter((p) => !p.isFromWizard);
   const newWizardPeriods = initializePeriodsFromLeave(newLeaveResult);
   return [...newWizardPeriods, ...userPeriods];
+}
+
+// En stønadsdag flytter en dato høyst 3 kalenderdager (når en helg ligger imellom)
+const MAX_SHIFT_DAYS = 3;
+
+/**
+ * Planer lagret før 80% ble dagpresist mangler NAVs ekstra dag (61 uker og 1 dag).
+ * Perioder fra veiviseren som ellers er urørt, får de nye datoene. Har brukeren
+ * flyttet eller slettet noen av dem, lar vi hele planen være slik den er.
+ */
+export function addMissingLeaveDay(periods: CustomPeriod[], leave: LeaveResult): CustomPeriod[] {
+  const updated = initializePeriodsFromLeave(leave);
+  const stored = periods.filter((p) => p.isFromWizard);
+  if (stored.length !== updated.length) return periods;
+
+  const isShifted = (from: Date, to: Date) => {
+    const days = differenceInCalendarDays(to, from);
+    return days >= 0 && days <= MAX_SHIFT_DAYS;
+  };
+  const replacements = new Map<string, CustomPeriod>();
+  for (const [i, next] of updated.entries()) {
+    const old = stored[i];
+    const untouched =
+      old.type === next.type &&
+      old.parent === next.parent &&
+      old.segmentType === next.segmentType &&
+      isShifted(old.startDate, next.startDate) &&
+      isShifted(old.endDate, next.endDate);
+    if (!untouched) return periods;
+    replacements.set(old.id, { ...old, startDate: next.startDate, endDate: next.endDate });
+  }
+  return periods.map((p) => replacements.get(p.id) ?? p);
 }

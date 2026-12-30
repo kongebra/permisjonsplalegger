@@ -44,6 +44,9 @@ Du velger mellom **100% dekning** (kortere periode) eller **80% dekning** (lengr
 De 3 ukene før fødsel er en del av totalen, ikke i tillegg: 3 + 15 + 15 + 16 = 49 og 3 + 19 + 19 + 20 uker og 1 dag = 61 uker og 1 dag.
 NAV oppgir tallene for barn født fra og med 1. juli 2024.
 
+> **Slik gjør kalkulatoren det:** «1 dag» er én stønadsdag, altså en hverdag (1/5 uke), i kalenderen og i økonomien.
+> Brukeren fordeler fellesperioden i hele uker. Den ekstra dagen går til far, eller til mor når hun tar hele fellesperioden.
+
 **Valget av dekningsgrad gjelder begge og er endelig:** «Valget som blir gjort i mors søknad gjelder også for far og medmor, og kan ikke gjøres om senere.»
 Når bare far eller medmor har rett: «Valget du tar kan ikke gjøres om senere.»
 Kilde: https://www.nav.no/foreldrepenger, lest 2026-12-16.

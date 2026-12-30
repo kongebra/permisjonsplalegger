@@ -2,6 +2,12 @@
 
 <!-- Generert av `bun run changelog` (scripts/changelog.ts). Ikke rediger for hånd. -->
 
+## 2026-12-30
+
+### Rettet
+
+- 80 % gir nå 61 uker og 1 dag, slik Nav regner det
+
 ## 2026-12-16
 
 ### Nytt

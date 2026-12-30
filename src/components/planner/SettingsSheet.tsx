@@ -32,16 +32,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { COVERAGE_IS_FINAL, LEAVE_CONFIG } from '@/lib/constants';
-import { getDefaultDaycareStart, getTotalLeaveWeeks } from '@/lib/calculator';
+import { COVERAGE_IS_FINAL } from '@/lib/constants';
+import {
+  convertSharedWeeksToMother,
+  getDefaultDaycareStart,
+  getMaxSharedWeeksToMother,
+  getTotalLeaveWeeks,
+  splitSharedWeeks,
+} from '@/lib/calculator';
 import { BirthDateField, canBeBorn } from './BirthDateField';
-import { formatCurrency } from '@/lib/format';
+import { formatCurrency, formatLeaveWeeks } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { Coverage, ParentRights, ParentEconomy } from '@/lib/types';
 import { useWizard, useEconomy } from '@/store/hooks';
 import { usePlannerStore } from '@/store';
 import { trackEvent } from '@/lib/analytics';
-import { formatWeeks } from '@/lib/format';
 import { getDueDateRange } from '@/lib/planner/due-date-range';
 
 interface SettingsSheetProps {
@@ -186,7 +191,7 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
     setExpandedSection((prev) => (prev === section ? null : section));
   };
 
-  const config = LEAVE_CONFIG[coverage];
+  const shared = splitSharedWeeks(coverage, sharedWeeksToMother);
 
   return (
     <>
@@ -263,7 +268,7 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
             <SettingsRow
               icon={<Percent className="w-4 h-4" />}
               label="Dekningsgrad"
-              value={`${coverage}% - ${formatWeeks(getTotalLeaveWeeks(coverage, rights))}`}
+              value={`${coverage}% - ${formatLeaveWeeks(getTotalLeaveWeeks(coverage, rights))}`}
               expanded={expandedSection === 'coverage'}
               onToggle={() => toggleSection('coverage')}
             >
@@ -274,10 +279,7 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
                     onClick={() => {
                       setCoverage(c);
                       // Adjust shared weeks proportionally
-                      const oldConfig = LEAVE_CONFIG[coverage];
-                      const newConfig = LEAVE_CONFIG[c];
-                      const ratio = sharedWeeksToMother / oldConfig.shared;
-                      setSharedWeeksToMother(Math.round(newConfig.shared * ratio));
+                      setSharedWeeksToMother(convertSharedWeeksToMother(sharedWeeksToMother, coverage, c));
                     }}
                     className={cn(
                       'flex-1 p-3 rounded-lg border text-center text-sm transition-colors',
@@ -285,7 +287,7 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
                     )}
                   >
                     <div className="text-lg font-bold">{c}%</div>
-                    <div className="text-xs text-muted-foreground">{formatWeeks(getTotalLeaveWeeks(c, rights))}</div>
+                    <div className="text-xs text-muted-foreground">{formatLeaveWeeks(getTotalLeaveWeeks(c, rights))}</div>
                   </button>
                 ))}
               </div>
@@ -297,7 +299,7 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
               <SettingsRow
                 icon={<Users className="w-4 h-4" />}
                 label="Fordeling"
-                value={`Mor ${sharedWeeksToMother} + Far ${formatWeeks(config.shared - sharedWeeksToMother)} felles`}
+                value={`Mor ${formatLeaveWeeks(shared.mother)} + Far ${formatLeaveWeeks(shared.father)} felles`}
                 expanded={expandedSection === 'distribution'}
                 onToggle={() => toggleSection('distribution')}
               >
@@ -305,16 +307,16 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
                   <Slider
                     value={[sharedWeeksToMother]}
                     onValueChange={([v]) => setSharedWeeksToMother(v)}
-                    max={config.shared}
+                    max={getMaxSharedWeeksToMother(coverage)}
                     min={0}
                     step={1}
                   />
                   <div className="flex justify-between text-sm">
                     <span className="text-[var(--color-mother)] font-medium">
-                      Mor: {formatWeeks(sharedWeeksToMother)}
+                      Mor: {formatLeaveWeeks(shared.mother)}
                     </span>
                     <span className="text-[var(--color-father)] font-medium">
-                      Far: {formatWeeks(config.shared - sharedWeeksToMother)}
+                      Far: {formatLeaveWeeks(shared.father)}
                     </span>
                   </div>
                 </div>

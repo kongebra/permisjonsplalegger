@@ -24,6 +24,7 @@ import type {
   LeaveResult,
   TimeSeriesPoint,
 } from '../types';
+import { formatLeaveWeeks } from '../format';
 import { isHoliday } from '../holidays';
 import { addDays, calculateLeave, countWorkdaysInRange } from './dates';
 import { convertSharedWeeksToMother } from './leave-inputs';
@@ -250,8 +251,8 @@ function weeklyFeriepenger(economy: ParentEconomy): number {
  * permisjonsdag til barnehagestart (eller til siste permisjonsdag hvis den er
  * senere), etter provisjonstap og tapt feriepengeopptjening. Begge scenarioer
  * regnes over samme tidsrom, slik at forskjellen er reell:
- *   - permisjonsdag: NAV-sats (grunnlag x dekningsgrad / 364 per kalenderdag,
- *     dvs. grunnlag / 52 per uke), provisjonen tapes, og feriepengeopptjening
+ *   - permisjonsdag: NAV-sats (grunnlag x dekningsgrad / 260 per hverdag,
+ *     dvs. grunnlag / 52 per uke, for NAV regner fem dager i uken), provisjonen tapes, og feriepengeopptjening
  *     tapes etter de første 12/15 ukene som er felles for begge foreldre (med mindre arbeidsgiver betaler)
  *   - hverdag utenfor permisjon: dagsats (månedslønn / 21,7). Helligdager
  *     betales også, slik 21,7 dager per måned forutsetter, så en arbeidsuke
@@ -295,17 +296,17 @@ export function calculateScenario(
     leaveSegments: leave.segments.filter(
       (s) => s.parent === parent && s.type !== 'gap' && s.type !== 'vacation',
     ),
-    navPerDay: calculateNavPayout(calculateBasis(economy.monthlySalary, economy.employerCoversAbove6G), 1, COVERAGE_RATE[coverage]) / 7,
+    navPerDay: calculateNavPayout(calculateBasis(economy.monthlySalary, economy.employerCoversAbove6G), 1, COVERAGE_RATE[coverage]) / WORK_DAYS_PER_WEEK,
     salaryPerWorkday: calculateDailyRate(economy.monthlySalary),
-    commissionPerLeaveDay: calculateCommissionLoss(economy.monthlyCommissionLoss, 1) / 7,
+    commissionPerLeaveDay: calculateCommissionLoss(economy.monthlyCommissionLoss, 1) / WORK_DAYS_PER_WEEK,
     commissionPerWorkday: economy.monthlyCommissionLoss / WORK_DAYS_PER_MONTH,
-    feriepengerPerLeaveDay: economy.employerPaysFeriepenger ? 0 : weeklyFeriepenger(economy) / 7,
+    feriepengerPerLeaveDay: economy.employerPaysFeriepenger ? 0 : weeklyFeriepenger(economy) / WORK_DAYS_PER_WEEK,
     feriepengerPerWorkday: weeklyFeriepenger(economy) / WORK_DAYS_PER_WEEK,
   }));
 
   // De første 12/15 ukene av foreldrepengeperioden gir feriepenger samlet til
   // begge foreldre, så opptellingen er felles og følger kalenderen.
-  const navCoveredDays = FERIEPENGER_NAV_WEEKS[coverage] * 7;
+  const navCoveredDays = FERIEPENGER_NAV_WEEKS[coverage] * WORK_DAYS_PER_WEEK;
   let leaveDaysSoFar = 0;
   const periodSegments = leave.segments.filter((s) => s.type !== 'gap' && s.type !== 'vacation');
 
@@ -323,10 +324,12 @@ export function calculateScenario(
     const inGap = isWithin(day, leave.gap.start, leave.gap.end);
 
     const feriepengerCovered = leaveDaysSoFar < navCoveredDays;
-    if (periodSegments.some((s) => isWithin(day, s.start, s.end))) leaveDaysSoFar++;
+    if (weekday && periodSegments.some((s) => isWithin(day, s.start, s.end))) leaveDaysSoFar++;
 
     for (const rate of rates) {
       if (rate.leaveSegments.some((s) => isWithin(day, s.start, s.end))) {
+        // NAV betaler for hverdager, og helligdager på hverdager teller med
+        if (!weekday) continue;
         const lostFeriepenger = feriepengerCovered ? 0 : rate.feriepengerPerLeaveDay;
         navPayout += rate.navPerDay;
         commissionLoss += rate.commissionPerLeaveDay;
@@ -426,9 +429,9 @@ function generateRecommendation(
   const reason = reasons.length > 0 ? ` Hovedårsak: ${reasons.join(' og ')}.` : '';
 
   if (winner === 100) {
-    return `100% gir høyere utbetaling per uke og mest penger totalt, selv om 80%-permisjonen varer ${extraWeeks80} uker lenger.${reason}`;
+    return `100% gir høyere utbetaling per uke og mest penger totalt, selv om 80%-permisjonen varer ${formatLeaveWeeks(extraWeeks80)} lenger.${reason}`;
   }
-  return `80%-permisjonen varer ${extraWeeks80} uker lenger og gir mest penger totalt, selv med lavere NAV-sats.${reason}`;
+  return `80%-permisjonen varer ${formatLeaveWeeks(extraWeeks80)} lenger og gir mest penger totalt, selv med lavere NAV-sats.${reason}`;
 }
 
 /**
@@ -470,7 +473,7 @@ function getEconomyHorizon(leave80: LeaveResult, leave100: LeaveResult, daycareS
  * Sammenligner 80% og 100% dekningsgrad over samme tidsrom.
  *
  * Hvor mange uker hver forelder har følger av rettighetene: kun mor har hele
- * permisjonen, kun far har fars egne uker (40/52), og når begge har rett deles
+ * permisjonen, kun far har fars egne uker (40 / 52 uker og 1 dag), og når begge har rett deles
  * kvoter og fellesperiode. Økonomien til en forelder uten rett i planen teller
  * ikke med. Kortet, anbefalingen og likviditetsgrafen bruker alle dette
  * resultatet, så de kan ikke vise forskjellige svar.

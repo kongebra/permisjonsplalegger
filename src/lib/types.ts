@@ -221,6 +221,8 @@ export interface SavedPlan {
     mother: ParentEconomy;
     father: ParentEconomy;
   };
+  /** Satt når periodene er lagret med NAVs enkeltdag ved 80% (61 uker og 1 dag). Mangler i eldre planer. */
+  dayPrecise?: boolean;
   periods: Array<{
     id: string;
     type: PlannerPeriodType;

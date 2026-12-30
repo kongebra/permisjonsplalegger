@@ -11,8 +11,8 @@ import {
 import { LEAVE_CONFIG } from "@/lib/constants";
 import type { Coverage, ParentRights } from "@/lib/types";
 import { GlossaryTerm } from "@/components/ui/glossary-term";
-import { formatWeeks } from '@/lib/format';
-import { getTotalLeaveWeeks } from '@/lib/calculator';
+import { formatLeaveWeeks } from '@/lib/format';
+import { getMaxSharedWeeksToMother, getTotalLeaveWeeks, splitSharedWeeks } from '@/lib/calculator';
 
 interface DistributionStepProps {
   coverage: Coverage;
@@ -28,8 +28,7 @@ export function DistributionStep({
   onChange,
 }: DistributionStepProps) {
   const config = LEAVE_CONFIG[coverage];
-  const maxShared = config.shared;
-  const sharedWeeksToFather = maxShared - sharedWeeksToMother;
+  const shared = splitSharedWeeks(coverage, sharedWeeksToMother);
 
   // Skip if only one parent has rights
   if (rights !== "both") {
@@ -48,7 +47,7 @@ export function DistributionStep({
           <CardContent className="pt-6">
             <div className="text-center p-6 bg-muted rounded-lg">
               <p className="text-lg font-semibold">
-                {getTotalLeaveWeeks(coverage, rights)} uker total permisjon
+                {formatLeaveWeeks(getTotalLeaveWeeks(coverage, rights))} total permisjon
               </p>
               <p className="text-sm text-muted-foreground mt-2">
                 {rights === "mother-only"
@@ -64,11 +63,11 @@ export function DistributionStep({
 
   // Mother's total weeks
   const motherQuota = config.mother;
-  const motherTotal = motherQuota + sharedWeeksToMother + config.preBirth;
+  const motherTotal = motherQuota + shared.mother + config.preBirth;
 
   // Father's total weeks
   const fatherQuota = config.father;
-  const fatherTotal = fatherQuota + sharedWeeksToFather;
+  const fatherTotal = fatherQuota + shared.father;
 
   return (
     <div className="space-y-6">
@@ -78,7 +77,7 @@ export function DistributionStep({
           <GlossaryTerm term="fellesperiode">fellesperioden</GlossaryTerm>
         </h2>
         <p className="text-muted-foreground">
-          {maxShared} uker kan fordeles fritt mellom foreldrene
+          {formatLeaveWeeks(config.shared)} kan fordeles fritt mellom foreldrene
         </p>
       </div>
 
@@ -95,7 +94,7 @@ export function DistributionStep({
           <Slider
             value={[sharedWeeksToMother]}
             onValueChange={([value]) => onChange(value)}
-            max={maxShared}
+            max={getMaxSharedWeeksToMother(coverage)}
             min={0}
             step={1}
             className="w-full"
@@ -105,11 +104,11 @@ export function DistributionStep({
           <div className="flex gap-2 h-4 rounded-full overflow-hidden outline-4 outline-black/10">
             <div
               className="bg-mother transition-all"
-              style={{ width: `${(sharedWeeksToMother / maxShared) * 100}%` }}
+              style={{ width: `${(shared.mother / config.shared) * 100}%` }}
             />
             <div
               className="bg-father transition-all"
-              style={{ width: `${(sharedWeeksToFather / maxShared) * 100}%` }}
+              style={{ width: `${(shared.father / config.shared) * 100}%` }}
             />
           </div>
 
@@ -117,12 +116,12 @@ export function DistributionStep({
           <div className="flex justify-between text-sm">
             <div className="text-center">
               <div className="text-mother font-semibold">
-                Mor: {formatWeeks(sharedWeeksToMother)}
+                Mor: {formatLeaveWeeks(shared.mother)}
               </div>
             </div>
             <div className="text-center">
               <div className="text-father font-semibold">
-                Far: {formatWeeks(sharedWeeksToFather)}
+                Far: {formatLeaveWeeks(shared.father)}
               </div>
             </div>
           </div>
@@ -136,12 +135,12 @@ export function DistributionStep({
             <div className="text-center">
               <p className="text-sm text-muted-foreground">Mor totalt</p>
               <p className="text-2xl font-bold text-mother">
-                {formatWeeks(motherTotal)}
+                {formatLeaveWeeks(motherTotal)}
               </p>
               <p className="text-xs text-muted-foreground mt-1">
                 {config.preBirth} før + {motherQuota}{" "}
                 <GlossaryTerm term="kvote">kvote</GlossaryTerm> +{" "}
-                {sharedWeeksToMother}{" "}
+                {formatLeaveWeeks(shared.mother)}{" "}
                 <GlossaryTerm term="fellesperiode">felles</GlossaryTerm>
               </p>
             </div>
@@ -153,11 +152,11 @@ export function DistributionStep({
             <div className="text-center">
               <p className="text-sm text-muted-foreground">Far totalt</p>
               <p className="text-2xl font-bold text-father">
-                {formatWeeks(fatherTotal)}
+                {formatLeaveWeeks(fatherTotal)}
               </p>
               <p className="text-xs text-muted-foreground mt-1">
                 {fatherQuota} <GlossaryTerm term="kvote">kvote</GlossaryTerm> +{" "}
-                {sharedWeeksToFather}{" "}
+                {formatLeaveWeeks(shared.father)}{" "}
                 <GlossaryTerm term="fellesperiode">felles</GlossaryTerm>
               </p>
             </div>

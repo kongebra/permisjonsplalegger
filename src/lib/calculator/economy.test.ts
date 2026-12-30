@@ -328,14 +328,15 @@ describe('acceptance: gap test (100% ends may, daycare aug)', () => {
   });
 
   // Kun mor, 40 000 kr/mnd, termin 22. jun 2026 (start 1. jun 2026). 100% slutter mandag
-  // 10. mai 2027, 80% slutter mandag 2. aug 2027, barnehagestart søndag 1. aug 2027.
+  // 10. mai 2027, 80% slutter tirsdag 3. aug 2027, barnehagestart søndag 1. aug 2027.
   // Gapet ved 100% er 10. mai - 1. aug 2027: 12 uker = 60 hverdager minus 17. mai = 59 arbeidsdager.
-  // Begge regnes til 2. aug 2027.
+  // Begge regnes til 3. aug 2027, så ved 100% jobber mor 2. aug.
   //   ukesgrunnlag 480 000 / 52 = 9 230,77, dagsats 40 000 / 21,7 = 1 843,32,
   //   feriepenger 941,54 per uke og 188,31 per arbeidsdag
   //   100%: 49 * 9 230,77 = 452 307,69, lønn i gapet 59 * 1 843,32 = 108 755,76 tapes helt,
-  //         feriepenger 37 * 941,54 + 59 * 188,31 = 45 947,08, total 406 360,62
-  //   80%:  61 * 9 230,77 * 0,8 = 450 461,54, feriepenger 46 * 941,54 = 43 310,77, total 407 150,77
+  //         feriepenger 37 * 941,54 + 59 * 188,31 = 45 947,08,
+  //         pluss lønn 2. aug 1 843,32, total 408 203,94
+  //   80%:  61,2 * 9 230,77 * 0,8 = 451 938,46, feriepenger 46,2 * 941,54 = 43 499,08, total 408 439,38
   const gapCase = () =>
     compareBoth(makeEconomy({ monthlySalary: 40_000 }), undefined, {
       rights: 'mother-only',
@@ -347,20 +348,20 @@ describe('acceptance: gap test (100% ends may, daycare aug)', () => {
     const result = gapCase();
     expect(result.scenario80.breakdown.gapCost).toBe(0);
     expect(result.scenario100.breakdown.gapCost).toBeCloseTo(108_755.76, 1);
-    // Ingen lønn i gapet: lønnen som ellers ville kommet trekkes fra igjen
-    expect(result.scenario100.breakdown.salaryIncome).toBeCloseTo(108_755.76, 1);
+    // Lønnen i gapet trekkes fra igjen. I tillegg kommer lønn for 2. aug: 60 * 1 843,32 = 110 599,08
+    expect(result.scenario100.breakdown.salaryIncome).toBeCloseTo(110_599.08, 1);
     // Juni 2027 ligger helt i gapet: ingen inntekt, bare tapt feriepengeopptjening (22 * 188,31)
     const june = result.timeSeries.find((p) => p.month.getTime() === new Date(2027, 5, 1).getTime());
     expect(june?.income100).toBeCloseTo(-22 * 188.31, 0);
-    expect(result.scenario100.total).toBeCloseTo(406_360.62, 1);
+    expect(result.scenario100.total).toBeCloseTo(408_203.94, 1);
   });
 
   test('12 ekstra uker med 80% veier opp for gapet: nesten likt totalt', () => {
     // Tidligere ble de 12 ukene telt to ganger: som NAV-utbetaling ved 80% og som
-    // tapt lønn i gapet ved 100%. Over samme tidsrom er forskjellen bare 790,15 kr.
+    // tapt lønn i gapet ved 100%. Over samme tidsrom er forskjellen bare 235,44 kr.
     const result = gapCase();
-    expect(result.scenario80.total).toBeCloseTo(407_150.77, 1);
-    expect(result.difference).toBeCloseTo(406_360.62 - 407_150.77, 1);
+    expect(result.scenario80.total).toBeCloseTo(408_439.38, 1);
+    expect(result.difference).toBeCloseTo(408_203.94 - 408_439.38, 1);
     expect(result.recommendation).toContain('familiens situasjon');
   });
 });

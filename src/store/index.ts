@@ -19,7 +19,7 @@ import {
 } from './slices/persistenceSlice';
 import type { SavedPlan, Coverage, ParentRights, ParentEconomy } from '@/lib/types';
 import { calculateLeave, getBirthTiming } from '@/lib/calculator';
-import { reinitializePreservingUserPeriods } from '@/lib/planner/initialize-periods';
+import { addMissingLeaveDay, reinitializePreservingUserPeriods } from '@/lib/planner/initialize-periods';
 
 // Combined store type
 export type PlannerStore = WizardSlice &
@@ -45,6 +45,15 @@ export type PlannerStore = WizardSlice &
       birthDate: Date | null;
     }) => void;
   };
+
+/** Permisjonen slik den følger av valgene i storen, uten hensyn til barnehagestart */
+function calculateLeaveFromState(state: WizardSlice) {
+  const { prematureWeeks, shiftDays } = getBirthTiming(state.dueDate, state.coverage, state.birthDate);
+  const noDaycare = new Date(state.dueDate.getFullYear() + 3, 7, 1);
+  return calculateLeave(
+    state.dueDate, state.coverage, state.rights, state.sharedWeeksToMother, 0, noDaycare, [], prematureWeeks, shiftDays,
+  );
+}
 
 export const usePlannerStore = create<PlannerStore>()(
   subscribeWithSelector((...a) => ({
@@ -81,6 +90,7 @@ export const usePlannerStore = create<PlannerStore>()(
           mother: state.motherEconomy,
           father: state.fatherEconomy,
         },
+        dayPrecise: true,
         periods: serializePeriods(state.periods),
       };
 
@@ -132,7 +142,12 @@ export const usePlannerStore = create<PlannerStore>()(
       }
 
       // Restore periods
-      state.setPeriods(deserializePeriods(plan.periods));
+      const periods = deserializePeriods(plan.periods);
+      state.setPeriods(
+        plan.dayPrecise
+          ? periods
+          : addMissingLeaveDay(periods, calculateLeaveFromState(usePlannerStore.getState())),
+      );
 
       state.markAsSaved();
 

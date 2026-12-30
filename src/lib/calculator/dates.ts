@@ -2,7 +2,7 @@
  * Datoberegninger for foreldrepermisjon
  */
 
-import { differenceInCalendarDays } from 'date-fns';
+import { differenceInCalendarDays, isWeekend } from 'date-fns';
 import { LEAVE_CONFIG, WORK_DAYS_PER_WEEK } from '../constants';
 import { isHoliday } from '../holidays';
 import type {
@@ -39,6 +39,40 @@ export function subtractWeeks(date: Date, weeks: number): Date {
 }
 
 /**
+ * Legger til permisjonsuker som kan ha enkeltdager i tillegg (20 uker og 1 dag = 20,2).
+ * Hele uker er kalenderuker. Enkeltdagene er stønadsdager hos NAV, altså hverdager,
+ * så en helg på veien blir med uten å telle. Slutten er eksklusiv.
+ */
+export function addLeaveWeeks(date: Date, weeks: number): Date {
+  const totalDays = Math.round(weeks * WORK_DAYS_PER_WEEK);
+  let end = addWeeks(date, Math.floor(totalDays / WORK_DAYS_PER_WEEK));
+  let daysLeft = totalDays % WORK_DAYS_PER_WEEK;
+  while (daysLeft > 0) {
+    if (!isWeekend(end)) daysLeft--;
+    end = addDays(end, 1);
+  }
+  return end;
+}
+
+/** Hele fellesuker som kan velges for mor. Enkeltdagen ved 80% er ikke et eget valg. */
+export function getMaxSharedWeeksToMother(coverage: Coverage): number {
+  return Math.floor(LEAVE_CONFIG[coverage].shared);
+}
+
+/**
+ * Deler fellesperioden mellom foreldrene. Valget er i hele uker, så den ekstra
+ * dagen ved 80% går til far, eller til mor når hun tar hele fellesperioden.
+ */
+export function splitSharedWeeks(
+  coverage: Coverage,
+  sharedWeeksToMother: number,
+): { mother: number; father: number } {
+  const { shared } = LEAVE_CONFIG[coverage];
+  if (sharedWeeksToMother >= getMaxSharedWeeksToMother(coverage)) return { mother: shared, father: 0 };
+  return { mother: sharedWeeksToMother, father: shared - sharedWeeksToMother };
+}
+
+/**
  * Beregner antall dager mellom to datoer
  */
 export function daysBetween(start: Date, end: Date): number {
@@ -64,8 +98,8 @@ export function calculateLeaveStart(dueDate: Date, coverage: Coverage): Date {
 
 /**
  * Totalt antall uker med foreldrepenger for hele familien.
- * Kun far/medmor har egne uker (40 ved 100%, 52 ved 80%), ellers gjelder
- * totalen for begge foreldre (49 / 61) som også er det kun mor får.
+ * Kun far/medmor har egne uker (40 ved 100%, 52 uker og 1 dag ved 80%), ellers gjelder
+ * totalen for begge foreldre (49 / 61 uker og 1 dag) som også er det kun mor får.
  */
 export function getTotalLeaveWeeks(coverage: Coverage, rights: ParentRights): number {
   const config = LEAVE_CONFIG[coverage];
@@ -91,9 +125,10 @@ export function getParentLeaveWeeks(
     return { mother: 0, father: config.fatherOnly.total };
   }
 
+  const shared = splitSharedWeeks(coverage, sharedWeeksToMother);
   return {
-    mother: config.preBirth + config.mother + sharedWeeksToMother,
-    father: config.father + (config.shared - sharedWeeksToMother),
+    mother: config.preBirth + config.mother + shared.mother,
+    father: config.father + shared.father,
   };
 }
 
@@ -120,10 +155,10 @@ export function calculateMotherPeriod(
     return { start: dueDate, end: dueDate, weeks: 0 };
   } else {
     // Begge har rett: mødrekvote + andel av fellesperiode
-    totalMotherWeeks = config.preBirth + config.mother + sharedWeeksToMother + prematureWeeks;
+    totalMotherWeeks = config.preBirth + config.mother + splitSharedWeeks(coverage, sharedWeeksToMother).mother + prematureWeeks;
   }
 
-  const end = addWeeks(leaveStart, totalMotherWeeks);
+  const end = addLeaveWeeks(leaveStart, totalMotherWeeks);
 
   return {
     start: leaveStart,
@@ -152,12 +187,11 @@ export function calculateFatherPeriod(
   let totalFatherWeeks: number;
 
   if (rights === 'father-only') {
-    // Far får hele perioden (40 uker ved 100%, 52 uker ved 80%)
+    // Far får hele perioden (40 uker ved 100%, 52 uker og 1 dag ved 80%)
     totalFatherWeeks = config.fatherOnly.total;
   } else {
     // Begge har rett: fedrekvote + resten av fellesperiode
-    const sharedWeeksToFather = config.shared - sharedWeeksToMother;
-    totalFatherWeeks = config.father + sharedWeeksToFather;
+    totalFatherWeeks = config.father + splitSharedWeeks(coverage, sharedWeeksToMother).father;
   }
 
   // Far starter på motherEnd (som er eksklusiv = dagen etter mors siste dag)
@@ -171,7 +205,7 @@ export function calculateFatherPeriod(
     fatherStart = subtractWeeks(motherEnd, overlapWeeks);
   }
 
-  const fatherEnd = addWeeks(fatherStart, totalFatherWeeks);
+  const fatherEnd = addLeaveWeeks(fatherStart, totalFatherWeeks);
 
   return {
     start: fatherStart,
@@ -258,9 +292,12 @@ export function buildLeaveSegments(
   let lateDaysLeft = Math.max(0, shift);
   // Kutter en periode med de dagene som gjenstår å trekke fra
   const shorten = (start: Date, weeks: number): { end: Date; weeks: number } => {
-    const cut = Math.min(lateDaysLeft, weeks * 7);
+    const wholeWeeks = Math.floor(weeks);
+    const cut = Math.min(lateDaysLeft, wholeWeeks * 7);
     lateDaysLeft -= cut;
-    return { end: addDays(addWeeks(start, weeks), -cut), weeks: weeks - cut / 7 };
+    // Kutt først og legg til enkeltdagen etterpå, så slutten blir den samme som ved fødsel på termin
+    const end = addLeaveWeeks(addDays(addWeeks(start, wholeWeeks), -cut), weeks - wholeWeeks);
+    return { end, weeks: weeks - cut / 7 };
   };
 
   // leaveStart med prematur-justering
@@ -352,19 +389,20 @@ export function buildLeaveSegments(
   // Mor: Fellesperiode
   // Ved "begge har rett": sharedWeeksToMother fra slider
   // Ved "kun mor": hele fellesperioden går til mor
-  const motherSharedWeeks = rights === 'mother-only' ? config.shared : sharedWeeksToMother;
+  const shared = splitSharedWeeks(coverage, sharedWeeksToMother);
+  const motherSharedWeeks = rights === 'mother-only' ? config.shared : shared.mother;
   if (motherSharedWeeks > 0) {
-    const shared = shorten(currentDate, motherSharedWeeks);
-    if (shared.end > currentDate) {
+    const part = shorten(currentDate, motherSharedWeeks);
+    if (part.end > currentDate) {
       segments.push({
         parent: 'mother',
         type: 'shared',
         start: currentDate,
-        end: shared.end,
-        weeks: shared.weeks,
+        end: part.end,
+        weeks: part.weeks,
       });
     }
-    currentDate = shared.end;
+    currentDate = part.end;
   }
 
   // Mor: Fedrekvoten (kun når mor er alene - hun får hele permisjonen)
@@ -391,7 +429,7 @@ export function buildLeaveSegments(
 
   // Far: Starter før mor slutter hvis overlapp
   const fatherStart = subtractWeeks(fatherStartBase, overlapWeeks);
-  const sharedWeeksToFather = config.shared - sharedWeeksToMother;
+  const sharedWeeksToFather = shared.father;
 
   // Far: Overlapp-periode
   if (overlapWeeks > 0) {
@@ -420,14 +458,14 @@ export function buildLeaveSegments(
   // Far: Fellesperiode
   if (sharedWeeksToFather > 0) {
     const fatherSharedStart = fatherQuotaEnd;
-    const shared = shorten(fatherSharedStart, sharedWeeksToFather);
-    if (shared.end > fatherSharedStart) {
+    const part = shorten(fatherSharedStart, sharedWeeksToFather);
+    if (part.end > fatherSharedStart) {
       segments.push({
         parent: 'father',
         type: 'shared',
         start: fatherSharedStart,
-        end: shared.end,
-        weeks: shared.weeks,
+        end: part.end,
+        weeks: part.weeks,
       });
     }
   }

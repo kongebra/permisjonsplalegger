@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from '@/components/SiteHeader';
 import { G, LEAVE_CONFIG } from "@/lib/constants";
+import { formatLeaveWeeks } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Om kalkulatoren",
@@ -109,8 +110,8 @@ export default function OmPage() {
           </p>
           <ul className="list-disc list-inside space-y-1">
             <li>
-              {LEAVE_CONFIG[100].total} uker ved 100% dekning / {LEAVE_CONFIG[80].total} uker ved 80% dekning
-              (kun far/medmor: {LEAVE_CONFIG[100].fatherOnly.total} / {LEAVE_CONFIG[80].fatherOnly.total} uker)
+              {LEAVE_CONFIG[100].total} uker ved 100% dekning / {formatLeaveWeeks(LEAVE_CONFIG[80].total)} ved 80% dekning
+              (kun far/medmor: {LEAVE_CONFIG[100].fatherOnly.total} uker / {formatLeaveWeeks(LEAVE_CONFIG[80].fatherOnly.total)})
             </li>
             <li>Inntekt opp til 6G (med mulighet for arbeidsgiverdekning utover)</li>
             <li>Feriepenger fra NAV vs. arbeidsgiver</li>

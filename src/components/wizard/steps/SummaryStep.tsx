@@ -2,10 +2,10 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { LEAVE_CONFIG, WORK_DAYS_PER_WEEK } from '@/lib/constants';
+import { WORK_DAYS_PER_WEEK } from '@/lib/constants';
 import { getCoverageVerdict, hasEconomyInput } from '@/lib/calculator/economy';
-import { getTotalLeaveWeeks } from '@/lib/calculator';
-import { formatCurrency, formatWeeks, formatWorkdays } from '@/lib/format';
+import { getTotalLeaveWeeks, splitSharedWeeks } from '@/lib/calculator';
+import { formatCurrency, formatLeaveWeeks, formatWorkdays } from '@/lib/format';
 import type { Coverage, ParentRights, JobSettings, LeaveResult, ParentEconomy, EconomyResult } from '@/lib/types';
 import { format } from 'date-fns';
 import { nb } from 'date-fns/locale';
@@ -289,7 +289,6 @@ export function SummaryStep({
   onGoBack,
   onComplete,
 }: SummaryStepProps) {
-  const config = LEAVE_CONFIG[coverage];
 
   // Format rights label
   const rightsLabel =
@@ -300,10 +299,10 @@ export function SummaryStep({
       : 'Kun far/medmor';
 
   // Format distribution
-  const sharedWeeksToFather = config.shared - sharedWeeksToMother;
+  const shared = splitSharedWeeks(coverage, sharedWeeksToMother);
   const distributionLabel =
     rights === 'both'
-      ? `Mor ${formatWeeks(sharedWeeksToMother)}, far ${formatWeeks(sharedWeeksToFather)} fellesperiode`
+      ? `Mor ${formatLeaveWeeks(shared.mother)}, far ${formatLeaveWeeks(shared.father)} fellesperiode`
       : 'Hele permisjonen til én forelder';
 
   // Gap mellom permisjonsslutt og barnehagestart, samme tall som i kalenderen
@@ -352,7 +351,7 @@ export function SummaryStep({
         <SummaryRow
           icon={<Percent className="w-4 h-4" />}
           label="Dekningsgrad"
-          value={`${coverage}% - ${getTotalLeaveWeeks(coverage, rights)} uker`}
+          value={`${coverage}% - ${formatLeaveWeeks(getTotalLeaveWeeks(coverage, rights))}`}
           step={3}
           onEdit={onGoBack}
         />
@@ -413,7 +412,7 @@ export function SummaryStep({
       )}
 
       {/* Aktivitetskrav-info: vises når far tar deler av fellesperioden */}
-      {rights === 'both' && sharedWeeksToMother < LEAVE_CONFIG[coverage].shared && (
+      {rights === 'both' && shared.father > 0 && (
         <div className="flex gap-2 rounded-lg bg-[var(--color-info-bg,hsl(var(--muted)))] border border-[var(--color-info-fg,hsl(var(--border)))/20] p-3 text-sm">
           <AlertCircle className="h-4 w-4 mt-0.5 shrink-0 text-[var(--color-info-fg,hsl(var(--muted-foreground)))]" />
           <p className="text-[var(--color-info-fg,hsl(var(--muted-foreground)))]">
