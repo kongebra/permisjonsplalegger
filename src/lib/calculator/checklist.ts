@@ -1,8 +1,8 @@
-import { addYears, differenceInCalendarDays, isValid, max as maxDate, min as minDate, subWeeks } from 'date-fns';
-import { DEADLINES } from '../constants';
+import { addWeeks, addYears, differenceInCalendarDays, isValid, max as maxDate, min as minDate, subDays, subWeeks } from 'date-fns';
+import { DEADLINES, FATHER_AROUND_BIRTH } from '../constants';
 import type { CustomPeriod, Parent, ParentRights } from '../types';
 
-export type ChecklistItemKind = 'apply' | 'employer' | 'daycare' | 'useBy';
+export type ChecklistItemKind = 'apply' | 'employer' | 'aroundBirth' | 'daycare' | 'useBy';
 
 export interface ChecklistItem {
   id: string;
@@ -101,8 +101,23 @@ export function buildChecklist(input: ChecklistInput): ChecklistItem[] {
     }
   }
 
-  // Siste frist for å bruke foreldrepengene
   const born = birthDate && isValid(birthDate) ? birthDate : dueDate;
+
+  // Fars to uker sammen med mor. Dekker arbeidsgiveren dem, kan kvoten spares til senere.
+  if (rights === 'both') {
+    items.push({
+      id: 'around-birth',
+      kind: 'aroundBirth',
+      parent: 'father',
+      from: minDate([subWeeks(dueDate, FATHER_AROUND_BIRTH.weeksBeforeDue), born]),
+      to: subDays(addWeeks(born, FATHER_AROUND_BIRTH.weeksAfterBirth), 1),
+      title: `${PARENT_NAMES.father} kan være hjemme rundt fødselen`,
+      detail: `Inntil ${FATHER_AROUND_BIRTH.weeks} uker av kvoten kan brukes samtidig med mor. Spør arbeidsgiveren først, for mange får disse ukene dekket der. Da kan kvoten spares til senere.`,
+      sourceUrl: NAV_URL,
+    });
+  }
+
+  // Siste frist for å bruke foreldrepengene
   const useBy = addYears(born, DEADLINES.useLeaveBeforeAgeYears);
   items.push({
     id: 'use-by',

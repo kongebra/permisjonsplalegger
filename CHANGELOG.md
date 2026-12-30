@@ -4,6 +4,10 @@
 
 ## 2026-12-30
 
+### Nytt
+
+- Huskelisten minner om fars to uker rundt fødselen
+
 ### Rettet
 
 - 80 % gir nå 61 uker og 1 dag, slik Nav regner det

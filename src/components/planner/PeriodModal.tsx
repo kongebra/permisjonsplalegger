@@ -31,6 +31,7 @@ import { cn } from '@/lib/utils';
 import type { CustomPeriod, PeriodDraft, PlannerPeriodType, Parent, ParentRights, LeaveResult } from '@/lib/types';
 import { CalendarDays, Trash2 } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
+import { MANDATORY_LEAVE_EXCEPTION } from '@/lib/constants';
 
 interface PeriodModalProps {
   open: boolean;
@@ -418,6 +419,9 @@ function PeriodModalContent({
           <div className="rounded-lg bg-muted/50 p-3 text-sm text-muted-foreground">
             <p className="font-medium">{period.segmentType === 'preBirth' ? 'Før termin' : 'Obligatorisk etter fødsel'}</p>
             <p>{formatPlacementRange(period.startDate, period.endDate)}</p>
+            {period.segmentType === 'mandatory' && (
+              <p className="mt-2">{MANDATORY_LEAVE_EXCEPTION}</p>
+            )}
           </div>
         )}
 
