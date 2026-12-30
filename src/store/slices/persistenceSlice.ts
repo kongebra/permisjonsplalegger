@@ -2,6 +2,7 @@
  * Persistence slice - manages saving/loading plans to localStorage
  */
 
+import { startOfDay } from 'date-fns';
 import type { StateCreator } from 'zustand';
 import type { SavedPlan, CustomPeriod } from '@/lib/types';
 import { parseSavedPlan } from '@/lib/planner/saved-plan';
@@ -34,20 +35,20 @@ function serializePeriods(periods: CustomPeriod[]): SavedPlan['periods'] {
   }));
 }
 
-// Helper to deserialize periods
+// Helper to deserialize periods. Eldre planer kan ha klokkeslett i datoene, så de rettes til midnatt.
 function deserializePeriods(periods: SavedPlan['periods']): CustomPeriod[] {
   return periods.map((p) => ({
     id: p.id,
     type: p.type,
     parent: p.parent,
-    startDate: new Date(p.startDate),
-    endDate: new Date(p.endDate),
+    startDate: startOfDay(new Date(p.startDate)),
+    endDate: startOfDay(new Date(p.endDate)),
     label: p.label,
     color: p.color,
     isFromWizard: p.isFromWizard,
     isLocked: p.isLocked,
     segmentType: p.segmentType,
-  }));
+  })).filter((p) => p.endDate > p.startDate);
 }
 
 export const createPersistenceSlice: StateCreator<

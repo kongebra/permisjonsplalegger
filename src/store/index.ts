@@ -175,26 +175,8 @@ export const usePlannerStore = create<PlannerStore>()(
       state.setFatherEconomy(settings.fatherEconomy);
 
       // Recalculate leave with new settings
-      const effectiveDaycareDate =
-        settings.daycareEnabled && settings.daycareStartDate
-          ? settings.daycareStartDate
-          : new Date(settings.dueDate.getFullYear() + 3, 7, 1);
-
-      // Fødselsdatoen ligger i storen og endres med setBirthDate før denne kalles
-      const { birthDate } = usePlannerStore.getState();
-      const { prematureWeeks, shiftDays } = getBirthTiming(settings.dueDate, settings.coverage, birthDate);
-
-      const newLeaveResult = calculateLeave(
-        settings.dueDate,
-        settings.coverage,
-        settings.rights,
-        settings.sharedWeeksToMother,
-        0,
-        effectiveDaycareDate,
-        [],
-        prematureWeeks,
-        shiftDays,
-      );
+      // Regnes fra storen, der datoene er rettet til midnatt
+      const newLeaveResult = calculateLeaveFromState(usePlannerStore.getState());
 
       // Reinitialize: replace wizard periods, keep user periods
       const newPeriods = reinitializePreservingUserPeriods(

@@ -91,6 +91,8 @@ describe('parseSavedPlan: ugyldig grunnlag gir null', () => {
     ['dueDate søppel', withWizard({ dueDate: 'garbage' })],
     ['dueDate null', withWizard({ dueDate: null })],
     ['dueDate tall', withWizard({ dueDate: 0 })],
+    ['dueDate langt utenfor kalenderen', withWizard({ dueDate: '+275760-09-13T00:00:00.000Z' })],
+    ['dueDate år 1900', withWizard({ dueDate: '1900-01-01T00:00:00.000Z' })],
     ['rights ukjent', withWizard({ rights: 'x' })],
     ['coverage ukjent', withWizard({ coverage: '90' })],
     ['coverage mangler', withWizard({ coverage: undefined })],

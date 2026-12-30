@@ -5,6 +5,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import { MAX_BASIS } from '@/lib/constants';
+import { formatCurrency } from '@/lib/format';
 import { Info } from 'lucide-react';
 
 const GLOSSARY: Record<string, string> = {
@@ -16,7 +18,7 @@ const GLOSSARY: Record<string, string> = {
     'Uker som kan fordeles fritt mellom foreldrene. Dere bestemmer selv hvem som tar dem.',
   dekningsgrad:
     'Andelen av lønnen (opptil 6G) som utbetales under permisjon. 100% = full lønn, 80% = 80%.',
-  '6G': 'Ca 780 000 kr per år. Dette er det meste NAV kan utbetale, uansett lønnsnivå.',
+  '6G': `${formatCurrency(MAX_BASIS)} per år. Nav regner ikke med lønn over dette.`,
   gap: 'Perioden mellom permisjonsslutt og barnehagestart.',
   feriepenger:
     'Utbetaling året etter, basert på inntekt året før (10,2 % av lønnen etter ferieloven).',

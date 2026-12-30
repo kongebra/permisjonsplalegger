@@ -94,6 +94,7 @@ export async function completeWizard(
   await expect(page.getByRole('navigation', { name: /steg-navigasjon/i })).toBeVisible();
   await clickNext(page);
   await expect(page.getByRole('heading', { name: 'Barnehagestart' })).toBeVisible();
+  await expect(page.getByText('Tidligst barnehagestart: 1. august 2027')).toBeVisible();
   await clickNext(page);
   await clickNext(page);
 

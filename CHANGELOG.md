@@ -4,9 +4,17 @@
 
 ## 2026-12-30
 
+### Nytt
+
+- Huskelisten minner om fars to uker rundt fødselen
+- Se når barnet tidligst kan begynne i barnehagen
+
 ### Rettet
 
 - 80 % gir nå 61 uker og 1 dag, slik Nav regner det
+- Skjermlesere får norske navn på perioder og knapper
+- Planen tåler ødelagte datoer og regner riktig på selve termindagen
+- Introen til kalenderen beskriver knappene som faktisk finnes
 
 ## 2026-12-16
 

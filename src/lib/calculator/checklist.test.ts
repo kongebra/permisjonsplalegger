@@ -83,3 +83,24 @@ describe('buildChecklist', () => {
     expect(d(items.find((i) => i.id === 'use-by')!.from)).toBe('2029-05-01');
   });
 });
+
+describe('fars to uker rundt fødselen', () => {
+  const find = (rights: ParentRights, birthDate: Date | null = null) =>
+    buildChecklist({ periods: [], rights, dueDate, birthDate, daycareStart: null }).find((i) => i.id === 'around-birth');
+
+  test('fra to uker før termin til og med dagen før det har gått seks uker', () => {
+    // Termin mandag 15. juni 2026: 1. juni til og med søndag 26. juli
+    expect(d(find('both')!.from)).toBe('2026-06-01');
+    expect(d(find('both')!.to)).toBe('2026-07-26');
+  });
+
+  test('slutten følger fødselsdatoen, og starten er aldri etter fødselen', () => {
+    expect(d(find('both', new Date(2026, 5, 20))!.to)).toBe('2026-07-31');
+    expect(d(find('both', new Date(2026, 4, 25))!.from)).toBe('2026-05-25');
+  });
+
+  test('vises bare når begge har rett', () => {
+    expect(find('mother-only')).toBeUndefined();
+    expect(find('father-only')).toBeUndefined();
+  });
+});

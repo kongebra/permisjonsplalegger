@@ -38,9 +38,16 @@ function isFiniteNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
 }
 
-/** ISO-streng som faktisk kan parses til en gyldig dato. */
+// Datoer utenfor dette er ødelagte data. Helt ytterst i det Date tåler gir
+// permisjonen ugyldige datoer, og da kræsjer kalenderen.
+const MIN_YEAR = 2000;
+const MAX_YEAR = 2100;
+
+/** ISO-streng som kan parses til en dato det går an å planlegge med. */
 function isValidDateString(value: unknown): value is string {
-  return typeof value === 'string' && !Number.isNaN(new Date(value).getTime());
+  if (typeof value !== 'string') return false;
+  const year = new Date(value).getFullYear(); // NaN for ugyldig dato
+  return year >= MIN_YEAR && year <= MAX_YEAR;
 }
 
 /** Dekningsgrad lagres som tall, men eldre/manuelle lagringer kan ha streng. */

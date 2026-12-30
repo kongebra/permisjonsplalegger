@@ -29,7 +29,7 @@ function ScenarioCard({
     <Card>
       <CardHeader className="pb-2">
         <CardTitle className="text-base">
-          {coverage}% dekning ({formatLeaveWeeks(getTotalLeaveWeeks(coverage, rights))})
+          <h4>{coverage}% dekning ({formatLeaveWeeks(getTotalLeaveWeeks(coverage, rights))})</h4>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-2 text-sm">
@@ -90,9 +90,11 @@ export function EconomyComparison({ result, rights }: EconomyComparisonProps) {
       >
         <CardHeader className="pb-2">
           <CardTitle className="text-lg">
-            {isSmall || !winner
-              ? 'Liten forskjell mellom 80% og 100%'
-              : `${winner}% dekning gir mest utbetalt`}
+            <h3>
+              {isSmall || !winner
+                ? 'Liten forskjell mellom 80% og 100%'
+                : `${winner}% dekning gir mest utbetalt`}
+            </h3>
           </CardTitle>
         </CardHeader>
         <CardContent>

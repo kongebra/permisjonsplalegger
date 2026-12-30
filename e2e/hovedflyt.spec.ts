@@ -47,8 +47,8 @@ test.describe('Hovedflyt: veiviser til kalender og Økonomi-fane', () => {
       await expect(economy.getByText(expected.quota, { exact: true })).toBeVisible();
       await expect(economy.getByText('Månedlig inntekt')).toBeVisible();
       await expect(economy.getByText('Kumulativ inntekt')).toBeVisible();
-      await expect(economy.getByText(expected.weeks100)).toBeVisible();
-      await expect(economy.getByText(expected.weeks80)).toBeVisible();
+      await expect(economy.getByRole('heading', { name: expected.weeks100 })).toBeVisible();
+      await expect(economy.getByRole('heading', { name: expected.weeks80 })).toBeVisible();
     });
   }
 

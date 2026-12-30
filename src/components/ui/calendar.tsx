@@ -20,6 +20,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 const norwegianLabels: NonNullable<
   React.ComponentProps<typeof DayPicker>["labels"]
 > = {
+  labelNav: () => "Bytt måned",
   labelMonthDropdown: () => "Velg måned",
   labelYearDropdown: () => "Velg år",
   labelNext: () => "Gå til neste måned",

@@ -7,9 +7,13 @@ import { format, subDays } from "date-fns";
 import { getDefaultDaycareStart, countWorkdaysInRange } from "@/lib/calculator";
 import { nb } from "date-fns/locale";
 import { formatWorkdays } from '@/lib/format';
+import { describeDaycareRight } from '@/lib/planner/daycare-text';
+import { InfoBox } from '@/components/ui/info-box';
 
 interface DaycareStepProps {
   dueDate: Date;
+  /** Faktisk fødselsdato, null før fødsel. Barnehageretten følger den når den er kjent. */
+  birthDate: Date | null;
   daycareDate: Date | null;
   daycareEnabled: boolean;
   leaveEndDate: Date;
@@ -19,6 +23,7 @@ interface DaycareStepProps {
 
 export function DaycareStep({
   dueDate,
+  birthDate,
   daycareDate,
   daycareEnabled,
   leaveEndDate,
@@ -26,7 +31,7 @@ export function DaycareStep({
   onEnabledChange,
 }: DaycareStepProps) {
   // Beregner forventet barnehagestart basert på barnehageloven § 16
-  const expectedDaycareStart = getDefaultDaycareStart(dueDate);
+  const expectedDaycareStart = getDefaultDaycareStart(birthDate ?? dueDate);
 
   return (
     <div className="space-y-4">
@@ -56,6 +61,16 @@ export function DaycareStep({
 
       {daycareEnabled && (
         <>
+          <InfoBox variant="info">
+            <p className="font-medium">
+              Tidligst barnehagestart: {format(expectedDaycareStart, "d. MMMM yyyy", { locale: nb })}
+            </p>
+            <p className="mt-1">
+              {describeDaycareRight(birthDate ?? dueDate)} Barnehagen bestemmer oppstartsdagen, og dere må
+              søke innen kommunens frist.
+            </p>
+          </InfoBox>
+
           <div className="flex justify-center">
             <Calendar
               mode="single"

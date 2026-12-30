@@ -3,6 +3,7 @@
 import { endOfMonth, format, isSameMonth, startOfMonth, addDays } from 'date-fns';
 import { nb } from 'date-fns/locale';
 import { ChevronRight, Lock } from 'lucide-react';
+import { MANDATORY_LEAVE_EXCEPTION } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import { getPeriodColor } from '@/components/calendar/colors';
 import { formatDateRange, pluralize } from '@/lib/format';
@@ -116,6 +117,9 @@ export function MonthAgenda({
                   {parent} · {title}
                 </span>
                 <span className="block text-xs text-muted-foreground">{range}</span>
+                {period.segmentType === 'mandatory' && (
+                  <span className="mt-1 block text-xs text-muted-foreground">{MANDATORY_LEAVE_EXCEPTION}</span>
+                )}
               </span>
             );
 
