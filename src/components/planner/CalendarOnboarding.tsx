@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { X, Hand, Palette, Eye } from 'lucide-react';
+import { X, Hand, Plus, Eye } from 'lucide-react';
 
 const ONBOARDING_KEY = 'calendar-onboarding-seen';
 const emptySubscribe = () => () => {};
@@ -81,19 +81,19 @@ export function CalendarOnboarding() {
           <div className="flex items-start gap-3">
             <Hand className="w-5 h-5 text-primary shrink-0 mt-0.5" />
             <div>
-              <p className="font-medium">Dra for å velge dager</p>
+              <p className="font-medium">Trykk på en dag</p>
               <p className="text-sm text-muted-foreground">
-                Hold inne og dra over dagene du vil markere som permisjon, ferie eller annet.
+                Se hvem som er hjemme den dagen, og endre perioder som ikke er låst.
               </p>
             </div>
           </div>
 
           <div className="flex items-start gap-3">
-            <Palette className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+            <Plus className="w-5 h-5 text-primary shrink-0 mt-0.5" />
             <div>
-              <p className="font-medium">Velg type og forelder</p>
+              <p className="font-medium">Legg til ferie eller ulønnet</p>
               <p className="text-sm text-muted-foreground">
-                Bruk verktøylinjen nederst for å velge hvilken type periode og hvilken forelder.
+                Bruk &ldquo;Legg til periode&rdquo; nederst, og velg type, forelder og når.
               </p>
             </div>
           </div>
