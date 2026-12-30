@@ -65,6 +65,7 @@ Disse mønstrene er etablert i kodebasen og SKAL gjenbrukes:
 | `role="status"` i en melding med «Angre» og «Lukk» | PlanFeedback etter endring i kalenderen | Vises i 8 sekunder, pauses ved hover og fokus (WCAG 2.2.1). Ligger i `body` via portal |
 | Roving tabindex + piltaster (`←→↑↓`, `Home`, `End`) | Månedsrutenettet i kalenderen | Hele måneden er ett tab-stopp i stedet for 42 |
 | Liste med ekte knapper som alternativ til visuelle bjelker | «Perioder denne måneden» under kalenderen | Bjelkene i rutenettet er `aria-hidden` og tar ikke imot trykk; listen er veien til redigering for tastatur og skjermleser (WCAG 2.1.1, 2.5.8) |
+| Norske navn på dager (`PERIOD_NAMES` i `resolve-day.ts`), dialogknapper og månedsbytte | Kalender, datovelgere og dialoger | Skjermlesere hører «mors permisjon før fødsel», aldri interne koder eller engelsk |
 | `aria-live="assertive"` + `role="alert"` | Wizard hint-boks | Feilmeldinger |
 | `<nav aria-label="...">` | Wizard sticky-navigasjon | Navigasjonslandemerke |
 | `<ul aria-label="Fargeforklaring">` + `<li>` | Legender | Semantiske lister med navn |

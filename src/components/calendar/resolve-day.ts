@@ -29,6 +29,23 @@ export function dateKey(date: Date): string {
   return format(date, 'yyyy-MM-dd');
 }
 
+/** Det skjermlesere hører etter «mors» eller «fars» */
+const PERIOD_NAMES: Record<string, string> = {
+  preBirth: 'permisjon før fødsel',
+  mandatory: 'obligatoriske permisjon etter fødsel',
+  quota: 'kvote',
+  shared: 'del av fellesperioden',
+  overlap: 'permisjon samtidig med den andre forelderen',
+  'activity-required': 'permisjon med aktivitetskrav',
+  vacation: 'ferie',
+  unpaid: 'ulønnede permisjon',
+  gap: 'gap',
+  permisjon: 'permisjon',
+  ferie: 'ferie',
+  ulonnet: 'ulønnede permisjon',
+  annet: 'andre periode',
+};
+
 /**
  * Build periods list from matching segments for a given date.
  */
@@ -45,7 +62,7 @@ function buildPeriods(date: Date, segments: LeaveSegment[], customPeriods?: Cust
         parent: seg.parent,
         type: seg.type,
         pattern: getSegmentPattern(seg.type),
-        label: seg.type,
+        label: PERIOD_NAMES[seg.type] ?? seg.type,
       });
     }
   }
@@ -60,7 +77,7 @@ function buildPeriods(date: Date, segments: LeaveSegment[], customPeriods?: Cust
           parent: period.parent,
           type: period.type,
           pattern: getSegmentPattern(period.type),
-          label: period.label || period.type,
+          label: period.label || (PERIOD_NAMES[period.type] ?? period.type),
         });
       }
     }
@@ -164,7 +181,7 @@ export function buildDayAriaLabel(day: CalendarDayData): string {
   parts.push(format(day.date, 'EEEE d. MMMM yyyy', { locale: nb }));
   if (day.isDueDate) parts.push('termindato');
   if (day.isDaycareStart) parts.push('barnehagestart');
-  if (day.isGapDay) parts.push('gap-periode');
+  if (day.isGapDay) parts.push('gap uten dekning');
   if (day.isHoliday && day.holidayName) parts.push(day.holidayName);
   for (const period of day.periods) {
     const parentLabel = period.parent === 'mother' ? 'mors' : 'fars';
