@@ -27,6 +27,12 @@ export const SMALL_ECONOMY_DIFFERENCE = 10_000;
 // En årsak nevnes i anbefalingen bare hvis den utgjør minst denne andelen av forskjellen
 export const MIN_RECOMMENDATION_REASON_SHARE = 0.1;
 
+// Ukedager i en arbeidsuke (NAV bruker 5-dagers uke)
+export const WORK_DAYS_PER_WEEK = 5;
+
+// Én stønadsdag hos NAV som andel av en uke. Uker med dager i tillegg skrives som f.eks. 20 + ONE_LEAVE_DAY.
+const ONE_LEAVE_DAY = 1 / WORK_DAYS_PER_WEEK;
+
 export const LEAVE_CONFIG = {
   100: {
     total: 49,
@@ -42,16 +48,16 @@ export const LEAVE_CONFIG = {
     },
   },
   80: {
-    total: 61, // NAV: 61 uker og 1 dag (avrundet til hele uker)
+    total: 61 + ONE_LEAVE_DAY, // NAV: 61 uker og 1 dag
     mother: 19,
     father: 19,
-    shared: 20, // NAV: 20 uker og 1 dag (avrundet til hele uker)
+    shared: 20 + ONE_LEAVE_DAY, // NAV: 20 uker og 1 dag
     preBirth: 3,
     motherMandatoryPostBirth: 6,
     fatherOnly: {
       noRequirement: 10,
-      withRequirement: 42, // NAV: 42 uker og 1 dag – avrundet til hele uker
-      total: 52,           // NAV: 52 uker og 1 dag – avrundet til hele uker
+      withRequirement: 42 + ONE_LEAVE_DAY, // NAV: 42 uker og 1 dag
+      total: 52 + ONE_LEAVE_DAY,           // NAV: 52 uker og 1 dag
     },
   },
 } as const;
@@ -96,9 +102,6 @@ export const DEADLINES = {
 
 // Fødsel før svangerskapsuke 33, altså mer enn 7 uker før termin, gir utvidet periode (ftrl. § 14-10 a)
 export const PREMATURE_WEEKS_BEFORE_DUE_DATE = 7;
-
-// Ukedager i en arbeidsuke (NAV bruker 5-dagers uke)
-export const WORK_DAYS_PER_WEEK = 5;
 
 // Wizard steg-konfigurasjon (single source of truth)
 export const WIZARD_STEPS = [

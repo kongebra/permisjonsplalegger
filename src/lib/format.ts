@@ -49,9 +49,10 @@ export function formatCalendarDays(days: number): string {
   return rest > 0 ? `${formatWeeks(weeks)} ${formatDays(rest)}` : formatWeeks(weeks);
 }
 
-/** Permisjonsuker som kan ha dager i tillegg (f.eks. ved fødsel etter termin): 17.8 -> "17 uker 4 dager" */
+/** Permisjonsuker som kan ha dager i tillegg (f.eks. ved fødsel etter termin): 17.8 -> "17 uker 4 dager", 0 -> "0 uker" */
 export function formatLeaveWeeks(weeks: number): string {
-  return formatWorkdays(Math.round(weeks * WORK_DAYS_PER_WEEK));
+  const workDays = Math.round(weeks * WORK_DAYS_PER_WEEK);
+  return workDays === 0 ? formatWeeks(0) : formatWorkdays(workDays);
 }
 
 /**

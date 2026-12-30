@@ -9,19 +9,19 @@ const EXPECTED: Record<
   'mother-only': {
     summary: /Mor 49 uker/,
     weeks100: '100% dekning (49 uker)',
-    weeks80: '80% dekning (61 uker)',
+    weeks80: '80% dekning (61 uker 1 dag)',
     quota: 'Mors permisjon',
   },
   'father-only': {
     summary: /Far 40 uker/,
     weeks100: '100% dekning (40 uker)',
-    weeks80: '80% dekning (52 uker)',
+    weeks80: '80% dekning (52 uker 1 dag)',
     quota: 'Fars kvote',
   },
   both: {
     summary: /Mor 26 uker[\s\S]*Far 23 uker/,
     weeks100: '100% dekning (49 uker)',
-    weeks80: '80% dekning (61 uker)',
+    weeks80: '80% dekning (61 uker 1 dag)',
     quota: 'Fellesperiode',
   },
 };

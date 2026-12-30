@@ -167,10 +167,12 @@ describe('calculateFatherPeriod', () => {
     expect(result!.weeks).toBe(40);
   });
 
-  test('father-only 80%: total = 52 uker', () => {
+  test('father-only 80%: total = 52 uker og 1 dag', () => {
     const fatherOnlyStart = new Date(2026, 6, 5);
     const result = calculateFatherPeriod(fatherOnlyStart, 80, 0, 0, 'father-only');
-    expect(result!.weeks).toBe(52);
+    expect(result!.weeks).toBeCloseTo(52.2);
+    // Søndag 5. juli 2026 + 52 uker = søndag 4. juli 2027, og én hverdag til: til og med mandag 5. juli
+    expect(result!.end).toEqual(new Date(2027, 6, 6));
   });
 });
 
@@ -230,7 +232,7 @@ describe('standard scenario: termin 5. juli 2026, 80%, both parents', () => {
   test('mother period with all shared weeks', () => {
     const start = calculateLeaveStart(dueDate, coverage);
     const mother = calculateMotherPeriod(start, dueDate, coverage, shared, 'both');
-    // preBirth(3) + mother(19) + shared(20) = 42 weeks
+    // preBirth(3) + mother(19) + shared(20,2) = 42,2 weeks
     const expected = LEAVE_CONFIG[coverage].preBirth + LEAVE_CONFIG[coverage].mother + shared;
     expect(mother.weeks).toBe(expected);
   });
@@ -267,14 +269,14 @@ describe('buildLeaveSegments: father-only', () => {
     expect(fatherSegments[1].weeks).toBe(30);
   });
 
-  test('80%: to segmenter – quota 10 uker + activity-required 42 uker', () => {
+  test('80%: to segmenter – quota 10 uker + activity-required 42 uker og 1 dag', () => {
     const segments = buildLeaveSegments(dueDate, 80, 'father-only', 0, 0, daycareDate, []);
     const fatherSegments = segments.filter(s => s.parent === 'father');
     expect(fatherSegments).toHaveLength(2);
     expect(fatherSegments[0].type).toBe('quota');
     expect(fatherSegments[0].weeks).toBe(10);
     expect(fatherSegments[1].type).toBe('activity-required');
-    expect(fatherSegments[1].weeks).toBe(42);
+    expect(fatherSegments[1].weeks).toBeCloseTo(42.2);
   });
 
   test('segment 2 starter der segment 1 slutter', () => {

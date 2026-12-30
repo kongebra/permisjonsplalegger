@@ -5,7 +5,7 @@ import type { Coverage, EconomyResult, GapInfo, ParentRights, ScenarioResult } f
 import { FERIEPENGER_NAV_WEEKS } from '@/lib/constants';
 import { getTotalLeaveWeeks } from '@/lib/calculator';
 import { getCoverageVerdict } from '@/lib/calculator/economy';
-import { formatCurrency, formatWorkdays } from '@/lib/format';
+import { formatCurrency, formatLeaveWeeks, formatWorkdays } from '@/lib/format';
 
 interface EconomyComparisonProps {
   result: EconomyResult;
@@ -29,7 +29,7 @@ function ScenarioCard({
     <Card>
       <CardHeader className="pb-2">
         <CardTitle className="text-base">
-          {coverage}% dekning ({getTotalLeaveWeeks(coverage, rights)} uker)
+          {coverage}% dekning ({formatLeaveWeeks(getTotalLeaveWeeks(coverage, rights))})
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-2 text-sm">

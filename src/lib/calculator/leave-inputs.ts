@@ -2,9 +2,9 @@
  * Hjelpere som gjør om valgene i veiviseren til input for calculateLeave.
  */
 
-import { LEAVE_CONFIG } from '../constants';
 import type { Coverage } from '../types';
 import { getBirthTiming } from './birth-timing';
+import { getMaxSharedWeeksToMother } from './dates';
 
 /**
  * Antall ekstra uker permisjon ved prematur fødsel (før uke 33), i hele uker.
@@ -33,7 +33,7 @@ export function convertSharedWeeksToMother(
   to: Coverage,
 ): number {
   if (from === to) return sharedWeeksToMother;
-  const ratio = sharedWeeksToMother / LEAVE_CONFIG[from].shared;
-  const converted = Math.round(ratio * LEAVE_CONFIG[to].shared);
-  return Math.min(LEAVE_CONFIG[to].shared, Math.max(0, converted));
+  const maxTo = getMaxSharedWeeksToMother(to);
+  const ratio = sharedWeeksToMother / getMaxSharedWeeksToMother(from);
+  return Math.min(maxTo, Math.max(0, Math.round(ratio * maxTo)));
 }

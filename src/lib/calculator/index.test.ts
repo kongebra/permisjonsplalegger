@@ -96,12 +96,12 @@ describe('LEAVE_CONFIG vs NAV-dokumentasjon', () => {
     expect(LEAVE_CONFIG[100].shared).toBe(16);
   });
 
-  test('80% total er 61 uker (fra NAV: 61 uker og 1 dag, avrundet)', () => {
-    expect(LEAVE_CONFIG[80].total).toBe(61);
+  test('80% total er 61 uker og 1 dag', () => {
+    expect(LEAVE_CONFIG[80].total).toBeCloseTo(61.2);
   });
 
-  test('80% fellesperiode er 20 uker (fra NAV: 20 uker og 1 dag, avrundet)', () => {
-    expect(LEAVE_CONFIG[80].shared).toBe(20);
+  test('80% fellesperiode er 20 uker og 1 dag', () => {
+    expect(LEAVE_CONFIG[80].shared).toBeCloseTo(20.2);
   });
 });
 
@@ -267,9 +267,9 @@ describe('father-only scenario', () => {
     expect(result.mother.weeks).toBe(0);
   });
 
-  test('80%: total = 52 uker', () => {
+  test('80%: total = 52 uker og 1 dag', () => {
     const result = calculateLeave(dueDate, 80, 'father-only', 0, 0, daycareDate);
-    expect(result.father.weeks).toBe(52);
+    expect(result.father.weeks).toBeCloseTo(52.2);
   });
 
   test('to segmenter: quota 10 uker + activity-required 30 uker (100%)', () => {

@@ -3,6 +3,7 @@
 import { cn } from "@/lib/utils";
 import { COVERAGE_IS_FINAL, MAX_BASIS } from "@/lib/constants";
 import { getTotalLeaveWeeks } from "@/lib/calculator";
+import { formatLeaveWeeks } from "@/lib/format";
 import { formatCurrency } from "@/lib/format";
 import type { Coverage, ParentRights } from "@/lib/types";
 import { Percent, Clock } from "lucide-react";
@@ -39,7 +40,7 @@ const coverageOptions: {
 ];
 
 export function CoverageStep({ value, rights, onChange }: CoverageStepProps) {
-  // Antall uker avhenger av rettighetene (kun far har 40/52, ellers 49/61)
+  // Antall uker avhenger av rettighetene (ved 80% har alle én dag i tillegg til hele uker)
   const weeks100 = getTotalLeaveWeeks(100, rights);
   const weeks80 = getTotalLeaveWeeks(80, rights);
   const weeksFor = (coverage: Coverage) => (coverage === 100 ? weeks100 : weeks80);
@@ -116,7 +117,7 @@ export function CoverageStep({ value, rights, onChange }: CoverageStepProps) {
               {/* Duration */}
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Clock className="w-4 h-4" />
-                <span className="text-sm">{weeksFor(option.value)} uker permisjon</span>
+                <span className="text-sm">{formatLeaveWeeks(weeksFor(option.value))} permisjon</span>
               </div>
 
               {/* Description */}
@@ -172,7 +173,7 @@ export function CoverageStep({ value, rights, onChange }: CoverageStepProps) {
                 width: `${(weeks100 / weeks80) * 100}%`,
               }}
             >
-              {weeks100} uker
+              {formatLeaveWeeks(weeks100)}
             </div>
             <div className="h-full flex-1 rounded-r-sm bg-warning-bg border border-dashed border-warning-fg/30 text-[10px] flex items-center justify-center text-warning-fg">
               <GlossaryTerm term="gap">Gap</GlossaryTerm>
@@ -189,7 +190,7 @@ export function CoverageStep({ value, rights, onChange }: CoverageStepProps) {
                 value === 80 ? "bg-primary" : "bg-muted-foreground/40",
               )}
             >
-              {weeks80} uker
+              {formatLeaveWeeks(weeks80)}
             </div>
           </div>
           <p className="text-[10px] text-muted-foreground">80% dekning</p>
