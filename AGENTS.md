@@ -35,6 +35,7 @@ Stack: Next.js 16 (App Router), React 19, Zustand, `date-fns` v4, Tailwind 4, bu
 - `docs/nav/` - NAVs regelverk som appen bygger på; les relevant fil før du endrer NAV-logikk.
 - `docs/UU-SJEKKLISTE.md` - UU-status og sjekkliste.
 - `docs/KRAVSPEC.md` - krav, beregningsregler og akseptansekrav.
+- `docs/designbrief.md` - brief til redesign: alle krav til funksjon og kvalitet, uten føringer på utseende.
 - `docs/BACKLOG.md` - arbeid som ikke er gjort ennå.
 
 ## Regler
