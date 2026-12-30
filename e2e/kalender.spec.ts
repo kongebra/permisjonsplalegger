@@ -97,6 +97,44 @@ test.describe('Kalender', () => {
     await expect(agenda.getByRole('listitem').filter({ hasText: 'Unntak: Er mor syk' })).toContainText('Låst');
   });
 
+  test('Gjentatte klikk på samme dag endrer verken perioder eller kvote', async ({ page }) => {
+    await completeWizard(page, { rights: 'both' });
+    const calendar = page.getByRole('tabpanel', { name: 'Kalender' });
+    const summary = calendar.getByRole('listitem').filter({ hasText: /^Mor 26 uker$/ });
+    const agenda = calendar.getByRole('region', { name: 'Perioder denne måneden' });
+    await expect(summary).toBeVisible();
+    const before = await agenda.innerText();
+
+    // 28. mai 2026 ligger i mors permisjon før fødsel
+    const day = calendar.getByRole('gridcell', { name: /torsdag 28\. mai 2026/ });
+    await expect(day).toHaveAccessibleName(/mors permisjon/);
+    const panel = page.getByRole('region', { name: /Detaljer for torsdag 28\. mai 2026/ });
+    for (let i = 0; i < 6; i++) await day.click();
+    for (let i = 0; i < 3; i++) await day.dblclick();
+    await expect(panel).toContainText('Mor');
+    await panel.getByRole('button', { name: 'Lukk' }).click();
+
+    await expect(summary).toBeVisible();
+    expect(await agenda.innerText()).toBe(before);
+    await expect(page.getByRole('button', { name: 'Angre', exact: true })).toHaveCount(0);
+  });
+
+  test('Dager og dialoger har norske navn uten interne koder', async ({ page }) => {
+    await completeWizard(page, { rights: 'both' });
+    const calendar = page.getByRole('tabpanel', { name: 'Kalender' });
+    const names = await calendar
+      .getByRole('gridcell')
+      .evaluateAll((cells) => cells.map((c) => c.getAttribute('aria-label') ?? c.querySelector('[aria-label]')?.getAttribute('aria-label') ?? ''));
+    expect(names.some((n) => n.includes('mors permisjon'))).toBe(true);
+    expect(names.join(' ')).not.toMatch(/preBirth|mandatory|quota|shared|activity|ulonnet/);
+
+    await calendar.getByRole('button', { name: 'Legg til periode' }).click();
+    const modal = page.getByRole('dialog', { name: 'Ny periode' });
+    await expect(modal.getByRole('button', { name: 'Close' })).toHaveCount(0);
+    await modal.getByRole('button', { name: 'Lukk' }).click();
+    await expect(modal).toBeHidden();
+  });
+
   test('Listen over måneden viser gapet, og ferien som fyller det kan åpnes derfra', async ({ page }) => {
     await completeWizard(page, { rights: 'both' });
     const calendar = page.getByRole('tabpanel', { name: 'Kalender' });

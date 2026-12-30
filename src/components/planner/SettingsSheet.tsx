@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { format, isEqual } from 'date-fns';
+import { format, isEqual, startOfDay } from 'date-fns';
 import { nb } from 'date-fns/locale';
 import { ChevronDown, CalendarDays, Cake, Users, Percent, Baby, Wallet, Trash2 } from 'lucide-react';
 import {
@@ -104,7 +104,7 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
       setFatherEconomy(economy.fatherEconomy);
       setMonthlyBudgetLimit(wizard.monthlyBudgetLimit);
       setBirthDate(wizard.birthDate);
-      setExpandedSection(!wizard.birthDate && new Date() > wizard.dueDate ? 'birth' : null);
+      setExpandedSection(!wizard.birthDate && startOfDay(new Date()) > wizard.dueDate ? 'birth' : null);
     }
   }
 

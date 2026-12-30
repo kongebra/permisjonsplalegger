@@ -23,6 +23,10 @@ const unusablePlans: Record<string, string> = {
     ...SEEDED_PLAN,
     wizard: { ...SEEDED_PLAN.wizard, dueDate: 'garbage' },
   }),
+  'termindato langt utenfor kalenderen': JSON.stringify({
+    ...SEEDED_PLAN,
+    wizard: { ...SEEDED_PLAN.wizard, dueDate: '+275760-09-13T00:00:00.000Z' },
+  }),
   'ukjent dekningsgrad': JSON.stringify({
     ...SEEDED_PLAN,
     wizard: { ...SEEDED_PLAN.wizard, coverage: '90' },
@@ -46,6 +50,9 @@ const repairablePlans: Record<string, string> = {
 test.describe('Ødelagt lagring: ubrukelig plan starter veiviseren på nytt', () => {
   for (const [name, raw] of Object.entries(unusablePlans)) {
     test(`Kalender (${name}) sender brukeren til veiviseren`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
       await seedRaw(page, raw);
       await page.goto('/planlegger/kalender');
 
@@ -54,6 +61,7 @@ test.describe('Ødelagt lagring: ubrukelig plan starter veiviseren på nytt', ()
         page.getByRole('button', { name: /start planleggingen/i }),
       ).toBeVisible();
       await expect(page.getByText('Velkommen tilbake')).toBeHidden();
+      expect(errors.filter((e) => e.includes('RangeError') || e.includes('Invalid time value'))).toEqual([]);
     });
 
     test(`Veiviser (${name}) tilbyr ikke å fortsette på en plan som ikke kan leses`, async ({ page }) => {
@@ -82,24 +90,28 @@ test.describe('Ødelagt lagring: delvis ugyldig plan åpner kalenderen', () => {
 });
 
 test.describe('Feilside', () => {
-  // Gyldig dato som likevel sprenger beregningene: gir en ekte render-feil i kalenderen
-  const crashingPlan = JSON.stringify({
-    ...SEEDED_PLAN,
-    wizard: {
-      ...SEEDED_PLAN.wizard,
-      dueDate: '+275760-09-13T00:00:00.000Z',
-      daycareStartDate: null,
-      daycareEnabled: false,
-    },
+  // Ødelagte planer stoppes ved innlesing, så render-feilen lages ved å ødelegge
+  // en funksjon kalenderen bruker når den tegner dagene
+  const validPlan = JSON.stringify(SEEDED_PLAN);
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      const original = Date.prototype.toISOString;
+      Date.prototype.toISOString = function () {
+        if (location.pathname === '/planlegger/kalender' && !('stoppTestfeil' in window)) throw new Error('Testfeil i kalenderen');
+        return original.call(this);
+      };
+    });
   });
 
   test('Render-feil viser norsk feilside uten axe-brudd', async ({ page }) => {
-    await seedRaw(page, crashingPlan);
+    await seedRaw(page, validPlan);
     await page.goto('/planlegger/kalender');
 
     await expect(page.getByRole('heading', { name: 'Noe gikk galt' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Prøv igjen' })).toBeVisible();
 
+    // Axe bruker den samme funksjonen
+    await page.evaluate(() => Object.assign(window, { stoppTestfeil: true }));
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa'])
       .disableRules(['color-contrast'])
@@ -115,7 +127,7 @@ test.describe('Feilside', () => {
         localStorage.setItem('permisjonsplan-v1', raw);
         sessionStorage.setItem('e2e-seeded', '1');
       }
-    }, crashingPlan);
+    }, validPlan);
     await page.goto('/planlegger/kalender');
 
     await page.getByRole('button', { name: /start på nytt/i }).click();
