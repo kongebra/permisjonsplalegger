@@ -229,6 +229,10 @@ De **første 6 ukene** etter fødselen kan ikke kombineres med arbeid eller feri
   Se avsnittet [Aktivitetskrav](#aktivitetskrav).
 - **Begge jobber delvis:** foreldrepengene kan til sammen ikke være mer enn 100 %, og begge må søke om å jobbe delvis.
 - Far eller medmor kan ta 2 uker av kvoten samtidig med mor rundt fødselen, fra 2 uker før termin til 6 uker etter fødsel.
+  Navs søknadsdialog sier (lest 2026-12-30): «Mange får disse to ukene dekket av arbeidsgiveren sin. Hvis du får dekket disse to ukene, kan det lønne seg å spare kvoten din til senere.»
+  Huskelisten i appen viser vinduet og tipset når begge har rett.
+- De 6 ukene etter fødselen kan ikke brukes senere, men det gjelder ikke hvis mor er syk, eller hvis mor eller barnet er lagt inn på sykehus (Navs søknadsdialog, lest 2026-12-30).
+  Appen låser ukene, og nevner unntaket i månedslista og i dialogen for den låste perioden.
 - Flerbarnsdager kan brukes samtidig, og da er det ikke krav til mors aktivitet.
 - Om samtidig uttak bruker kvotedager i takt med prosenten er **ikke uttrykkelig sagt** på siden; eksemplene beskriver uttak i prosent av kvote og fellesperiode.
 

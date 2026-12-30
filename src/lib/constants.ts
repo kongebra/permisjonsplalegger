@@ -13,6 +13,10 @@ export const MAX_BASIS = 6 * G;
 export const COVERAGE_IS_FINAL =
   'Dekningsgraden gjelder for begge foreldrene, og den kan ikke endres etter at dere har søkt NAV.';
 
+// Unntaket for de 6 ukene etter fødselen (docs/nav/foreldrepenger.md)
+export const MANDATORY_LEAVE_EXCEPTION =
+  'Unntak: Er mor syk, eller er mor eller barnet lagt inn på sykehus, kan ukene brukes senere. Kontakt Nav hvis det gjelder dere.';
+
 // Dekningsgrad som andel av lønn
 export const COVERAGE_RATE = {
   100: 1.0,
@@ -98,6 +102,13 @@ export const DEADLINES = {
     { absenceOverDays: 12 * 7, noticeWeeks: 4 }, // utover tolv uker
     { absenceOverDays: 2 * 7, noticeWeeks: 1 }, // utover to uker
   ],
+} as const;
+
+// Far eller medmor kan ta to uker av kvoten samtidig med mor rundt fødselen (docs/nav/foreldrepenger.md)
+export const FATHER_AROUND_BIRTH = {
+  weeks: 2,
+  weeksBeforeDue: 2,
+  weeksAfterBirth: 6,
 } as const;
 
 // Fødsel før svangerskapsuke 33, altså mer enn 7 uker før termin, gir utvidet periode (ftrl. § 14-10 a)
